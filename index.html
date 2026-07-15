@@ -2371,7 +2371,31 @@ Into the afternoon</textarea>
     ctx.fillStyle = state.title.color;
     ctx.textAlign = 'center'; ctx.textBaseline='middle';
     ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur=10; ctx.shadowOffsetY=2;
-    ctx.fillText(state.title.text, x, y);
+
+    // Auto word-wrap title logic
+    var maxW = canvas.width * 0.85;
+    var words = state.title.text.split(' ');
+    var line = '';
+    var lines = [];
+    for(var n = 0; n < words.length; n++) {
+      var testLine = line + words[n] + ' ';
+      var metrics = ctx.measureText(testLine);
+      if (metrics.width > maxW && n > 0) {
+        lines.push(line.trim());
+        line = words[n] + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+    lines.push(line.trim());
+
+    var lineHeight = state.title.size * 1.2;
+    var startY = y - ((lines.length - 1) * lineHeight) / 2;
+
+    for (var k = 0; k < lines.length; k++) {
+      ctx.fillText(lines[k], x, startY + (k * lineHeight));
+    }
+
     ctx.restore();
   }
 

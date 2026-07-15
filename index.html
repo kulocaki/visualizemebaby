@@ -1180,6 +1180,12 @@ Into the afternoon</textarea>
     state.audio.loaded = true; state.audio.name = f.name; state.audio.file = f;
     $('audioChip').style.display = 'flex';
     $('audioName').textContent = f.name;
+
+    // Auto-fill title with filename (without extension)
+    var titleName = f.name.replace(/\.[^/.]+$/, "");
+    state.title.text = titleName;
+    $('titleText').value = titleName;
+
     audioEl.onloadedmetadata = function(){
       state.audio.duration = audioEl.duration;
       durTimeEl.textContent = formatTime(audioEl.duration);

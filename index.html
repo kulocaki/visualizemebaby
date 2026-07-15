@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisualizeMe — Music Visualizer & Lyric Video Maker 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&family=Playfair+Display:wght@700;900&family=Bebas+Neue&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root{
+    --bg-0:#0a0b10;
+    --bg-1:#12141d;
+    --bg-2:#1a1d28;
+    --bg-3:#222633;
+    --line:#272b3a;
+    --text-0:#f4f5f8;
+    --text-1:#9296a8;
+    --text-2:#5d6175;
+    --accent-1:#8b5cf6;
+    --accent-2:#ec4899;
+    --accent-3:#34e2c0;
+    --grad: linear-gradient(135deg,var(--accent-1),var(--accent-2));
+    --radius:10px;
+    --radius-lg:16px;
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-0);color:var(--text-0);height:100%;overflow:hidden;}
+  body{display:flex;flex-direction:column;font-size:14px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 18px;background:var(--bg-1);border-bottom:1px solid var(--line);
+    flex:0 0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .logo{
+    width:30px;height:30px;border-radius:9px;background:var(--grad);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .brand .logo svg{width:17px;height:17px;}
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;}
+  .brand-text b{font-size:14.5px;font-weight:800;letter-spacing:.2px;}
+  .brand-text span{font-size:10.5px;color:var(--text-1);}
+  .topbar-actions{display:flex;gap:8px;align-items:center;}
+
+  button{font-family:inherit;cursor:pointer;border:none;color:var(--text-0);}
+  .btn{
+    background:var(--bg-2);border:1px solid var(--line);border-radius:8px;
+    padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--text-0);
+    display:flex;align-items:center;gap:6px;transition:.15s;
+  }
+  .btn:hover{background:var(--bg-3);}
+  .btn-primary{
+    background:var(--grad);border:none;border-radius:8px;padding:8px 15px;
+    font-size:12.5px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;
+    box-shadow:0 4px 18px -4px rgba(139,92,246,.55);
+  }
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:disabled, .btn:disabled{opacity:.45;cursor:not-allowed;filter:none;box-shadow:none;}
+  .btn-ghost{background:transparent;border:1px dashed var(--line);color:var(--text-1);}
+  .btn-ghost:hover{color:var(--text-0);border-color:var(--text-2);}
+  .btn-sm{padding:5px 10px;font-size:11.5px;border-radius:7px;}
+  .btn-danger{background:#ef444422;border:1px solid #ef444455;color:#ff8787;}
+  .btn-danger:hover{background:#ef444433;}
+
+  /* ---------- Workspace ---------- */
+  .workspace{flex:1 1 auto;display:flex;min-height:0;}
+
+  .sidebar{
+    flex:0 0 72px;background:var(--bg-1);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;
+  }
+  .navitem{
+    width:56px;height:56px;border-radius:12px;background:transparent;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;color:var(--text-1);font-size:10px;font-weight:600;
+  }
+  .navitem svg{width:19px;height:19px;}
+  .navitem:hover{background:var(--bg-2);color:var(--text-0);}
+  .navitem.active{background:linear-gradient(160deg,rgba(139,92,246,.18),rgba(236,72,153,.10));color:var(--text-0);}
+  .navitem.active svg{stroke:var(--accent-1);}
+
+  .panel{
+    flex:0 0 308px;background:var(--bg-1);border-right:1px solid var(--line);
+    padding:18px 16px 24px;overflow-y:auto;display:none;
+  }
+  .panel.active{display:block;}
+  .panel h2{font-size:13.5px;margin:0 0 14px;font-weight:700;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:11.5px;color:var(--text-1);margin-bottom:6px;font-weight:600;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .hint{font-size:11px;color:var(--text-2);margin-top:6px;line-height:1.45;}
+  select, input[type=text], input[type=number], textarea{
+    width:100%;background:var(--bg-2);border:1px solid var(--line);color:var(--text-0);
+    border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:inherit;
+  }
+  textarea{resize:vertical;min-height:90px;line-height:1.5;}
+  input[type=range]{
+    width:100%;-webkit-appearance:none;height:5px;background:var(--bg-3);border-radius:4px;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent-1);
+    border:2px solid #fff2;cursor:pointer;
+  }
+  .slider-row{display:flex;align-items:center;gap:10px;}
+  .slider-row input[type=range]{flex:1;}
+  .slider-row .val{font-size:11px;color:var(--text-1);min-width:34px;text-align:right;font-weight:600;}
+  input[type=color]{
+    -webkit-appearance:none;width:34px;height:30px;border:1px solid var(--line);border-radius:7px;
+    background:none;padding:0;cursor:pointer;
+  }
+  input[type=color]::-webkit-color-swatch-wrapper{padding:2px;}
+  input[type=color]::-webkit-color-swatch{border-radius:5px;border:none;}
+  .color-field{display:flex;align-items:center;gap:8px;}
+  .color-field span{font-size:11.5px;color:var(--text-1);}
+  .toggle-line{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .toggle-line label{font-size:11.5px;color:var(--text-1);font-weight:600;margin:0;}
+  .switch{position:relative;width:36px;height:20px;flex:0 0 auto;}
+  .switch input{opacity:0;width:0;height:0;position:absolute;}
+  .switch .track{position:absolute;inset:0;background:var(--bg-3);border-radius:20px;transition:.15s;border:1px solid var(--line);}
+  .switch .knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--text-1);transition:.15s;}
+  .switch input:checked + .track{background:linear-gradient(135deg,var(--accent-1),var(--accent-2));border-color:transparent;}
+  .switch input:checked + .track + .knob{transform:translateX(16px);background:#fff;}
+
+  .upload-box{
+    border:1.5px dashed var(--line);border-radius:var(--radius);padding:18px 12px;text-align:center;
+    cursor:pointer;transition:.15s;background:var(--bg-2);
+  }
+  .upload-box:hover{border-color:var(--accent-1);background:#8b5cf60d;}
+  .upload-box svg{width:22px;height:22px;stroke:var(--text-1);margin-bottom:6px;}
+  .upload-box .t1{font-size:12px;font-weight:700;color:var(--text-0);}
+  .upload-box .t2{font-size:10.5px;color:var(--text-2);margin-top:3px;}
+  .file-chip{
+    display:flex;align-items:center;gap:8px;background:var(--bg-2);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;font-size:11.5px;margin-top:10px;
+  }
+  .file-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent-3);flex:0 0 auto;box-shadow:0 0 8px var(--accent-3);}
+  .file-chip .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .file-chip button{background:none;color:var(--text-2);font-size:14px;padding:0 2px;}
+  .file-chip button:hover{color:#ff8787;}
+
+  .style-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+  .style-opt{
+    background:var(--bg-2);border:1.5px solid var(--line);border-radius:9px;padding:10px 6px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-1);
+  }
+  .style-opt svg{width:24px;height:16px;stroke:var(--text-1);}
+  .style-opt span{font-size:10.5px;font-weight:600;}
+  .style-opt:hover{border-color:var(--text-2);}
+  .style-opt.active{border-color:var(--accent-1);background:#8b5cf61a;color:var(--text-0);}
+  .style-opt.active svg{stroke:var(--accent-1);}
+
+  .seg{display:flex;background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;}
+  .seg button{flex:1;background:transparent;border-radius:6px;padding:6px 4px;font-size:11px;font-weight:600;color:var(--text-1);}
+  .seg button.active{background:var(--bg-3);color:var(--text-0);}
+
+  .lyric-line{
+    display:flex;align-items:center;gap:7px;background:var(--bg-2);border:1px solid var(--line);
+    border-radius:8px;padding:6px 8px;margin-bottom:6px;
+  }
+  .lyric-line .badge{
+    font-size:10.5px;font-weight:700;color:var(--accent-3);min-width:42px;text-align:center;
+    background:#34e2c01a;border-radius:6px;padding:3px 0;
+  }
+  .lyric-line .badge.unset{color:var(--text-2);background:transparent;border:1px dashed var(--line);}
+  .lyric-line .txt{flex:1;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-0);}
+  .lyric-line button{background:var(--bg-3);border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;color:var(--text-1);}
+  .lyric-line button:hover{color:var(--text-0);background:var(--accent-1);}
+  #lyricList{max-height:220px;overflow-y:auto;margin-top:10px;padding-right:2px;}
+
+  /* ---------- Preview / main ---------- */
+  .preview{flex:1 1 auto;display:flex;flex-direction:column;background:var(--bg-0);min-width:0;}
+  .canvas-wrap{
+    flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:22px;min-height:0;
+  }
+  .canvas-frame{
+    position:relative;max-width:100%;max-height:100%;aspect-ratio:16/9;
+    box-shadow:0 20px 60px -20px #000a, 0 0 0 1px var(--line);border-radius:10px;overflow:hidden;
+  }
+  #stage{display:block;width:100%;height:100%;background:#000;}
+  .canvas-frame.dragging{cursor:grabbing;}
+  .canvas-frame .draghint{
+    position:absolute;bottom:8px;right:10px;font-size:10px;color:#ffffffaa;
+    background:#00000066;padding:3px 8px;border-radius:6px;pointer-events:none;
+  }
+
+  .transport{
+    flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 22px 16px;
+  }
+  .playbtn{
+    width:38px;height:38px;border-radius:50%;background:var(--grad);display:flex;
+    align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .playbtn svg{width:14px;height:14px;fill:#fff;}
+  .time{font-size:11px;color:var(--text-1);font-weight:600;min-width:38px;}
+  .seekwrap{flex:1;}
+  #seek{height:6px;}
+
+  /* ---------- Export overlay ---------- */
+  .modal-bg{
+    position:fixed;inset:0;background:#00000099;display:none;align-items:center;justify-content:center;z-index:50;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{
+    background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);
+    padding:26px;width:360px;text-align:center;
+  }
+  .modal h3{margin:0 0 6px;font-size:15px;}
+  .modal p{font-size:12px;color:var(--text-1);margin:0 0 18px;line-height:1.5;}
+  .spinner{
+    width:40px;height:40px;border-radius:50%;border:3px solid var(--bg-3);border-top-color:var(--accent-1);
+    margin:0 auto 16px;animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .spinner-sm{
+    width:13px;height:13px;border-radius:50%;border:2px solid #ffffff55;border-top-color:#fff;
+    display:inline-block;vertical-align:middle;margin-right:6px;animation:spin .8s linear infinite;
+  }
+  .modal .progresstrack{height:6px;background:var(--bg-3);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+  .modal .progressbar{height:100%;width:0%;background:var(--grad);}
+  .modal .ptime{font-size:11px;color:var(--text-1);margin-bottom:16px;}
+
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--bg-3);border-radius:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  .panel-backdrop{display:none;}
+
+  @media (max-width:880px){
+    .panel{
+      position:fixed;left:72px;top:53px;bottom:0;z-index:35;
+      width:min(calc(100vw - 72px), 340px);
+      box-shadow:10px 0 30px -10px #000a;
+      transform:translateX(-8px);opacity:0;pointer-events:none;
+      transition:transform .18s ease,opacity .18s ease;
+    }
+    .panel.active{transform:translateX(0);opacity:1;pointer-events:auto;}
+    .panel-backdrop.show{
+      display:block;position:fixed;left:72px;top:53px;right:0;bottom:0;
+      background:#00000070;z-index:30;
+    }
+  }
+  @media (max-width:560px){
+    .brand-text span{display:none;}
+    .topbar{padding:8px 12px;}
+    .brand .logo{width:26px;height:26px;}
+    .btn span, .btn-primary span{display:none;}
+    .btn, .btn-primary{padding:7px 9px;}
+    .canvas-wrap{padding:10px;}
+    .transport{padding:8px 14px 12px;gap:8px;}
+    .time{min-width:30px;font-size:10px;}
+    .navitem{font-size:9px;}
+    .modal{width:88vw;padding:20px;}
+  }
+  @media (max-height:560px){
+    .canvas-wrap{padding:8px;}
+    .transport{padding:6px 14px 10px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 12h2l2-7 3 14 3-10 2 6h6"/></svg>
+    </div>
+    <div class="brand-text">
+      <b>VisualizeMe 3D</b>
+      <span>by kulocaki &amp; Claude</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn" id="resetBtn" title="Reset proyek">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+      <span>Reset</span>
+    </button>
+    <button class="btn-primary" id="exportTopBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+      <span>Ekspor Video</span>
+    </button>
+  </div>
+</div>
+
+<div class="workspace">
+
+  <nav class="sidebar">
+    <button class="navitem active" data-panel="audio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      Audio
+    </button>
+    <button class="navitem" data-panel="background">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-4 4-3-3-6 6"/></svg>
+      Latar
+    </button>
+    <button class="navitem" data-panel="visualizer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V10M10 19V5M15 19v-7M20 19V8"/></svg>
+      Visual
+    </button>
+    <button class="navitem" data-panel="image">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      Gambar
+    </button>
+    <button class="navitem" data-panel="text">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M12 6v13"/></svg>
+      Teks
+    </button>
+    <button class="navitem" data-panel="lyrics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Lirik
+    </button>
+    <button class="navitem" data-panel="export">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+      Ekspor
+    </button>
+  </nav>
+
+  <!-- AUDIO PANEL -->
+  <aside class="panel active" id="panel-audio">
+    <h2>Audio</h2>
+    <div class="field">
+      <div class="upload-box" id="audioUpload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 20h16"/></svg>
+        <div class="t1">Unggah file audio</div>
+        <div class="t2">MP3, WAV, M4A, OGG</div>
+      </div>
+      <input type="file" id="audioInput" accept="audio/*" hidden>
+      <div id="audioChip" style="display:none" class="file-chip">
+        <div class="dot"></div><div class="name" id="audioName">—</div>
+        <button id="audioRemove">✕</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Volume</label>
+      <div class="slider-row">
+        <input type="range" id="volumeRange" min="0" max="1" step="0.01" value="1">
+        <span class="val" id="volumeVal">100%</span>
+      </div>
+    </div>
+    <p class="hint">Audio diputar langsung di browser. Saat diputar, lirik dan visualizer akan bergerak mengikuti irama trek ini.</p>
+  </aside>
+
+  <!-- BACKGROUND PANEL -->
+  <aside class="panel" id="panel-background">
+    <h2>Latar Belakang &amp; Kedalaman</h2>
+    <div class="field">
+      <label>Gambar / Video Background</label>
+      <div class="upload-box" id="bgUpload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 20h16"/></svg>
+        <div class="t1">Unggah gambar / video</div>
+        <div class="t2">JPG, PNG, MP4, WEBM</div>
+      </div>
+      <input type="file" id="bgInput" accept="image/*,video/*" hidden>
+      <div id="bgChip" style="display:none" class="file-chip">
+        <div class="dot"></div><div class="name" id="bgName">—</div>
+        <button id="bgRemove">✕</button>
+      </div>
+    </div>
+
+    <!-- FOREGROUND UPLOAD FOR DEPTH EFFECT -->
+    <div class="field">
+      <label>Gambar Foreground (PNG Transparan - Efek Jendela/Kedalaman)</label>
+      <div class="upload-box" id="fgUpload" style="padding:14px 10px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+        <div class="t1" style="font-size:11.5px;">Unggah objek depan (Foreground)</div>
+        <div class="t2" style="font-size:10px;">PNG Transparan</div>
+      </div>
+      <input type="file" id="fgInput" accept="image/png" hidden>
+      <div id="fgChip" style="display:none" class="file-chip">
+        <div class="dot" style="background:var(--accent-2);box-shadow:0 0 8px var(--accent-2);"></div><div class="name" id="fgName">—</div>
+        <button id="fgRemove">✕</button>
+      </div>
+      <p class="hint">Jika diunggah, partikel 3D otomatis mengalir di belakang foreground ini (di luar jendela), sedangkan visualizer/speaker tetap di depan.</p>
+    </div>
+
+    <div class="field">
+      <label>Tingkat Blur Background</label>
+      <div class="slider-row">
+        <input type="range" id="bgBlur" min="0" max="20" step="1" value="0">
+        <span class="val" id="bgBlurVal">0px</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Kegelapan Overlay</label>
+      <div class="slider-row">
+        <input type="range" id="bgDark" min="0" max="0.9" step="0.01" value="0.25">
+        <span class="val" id="bgDarkVal">25%</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Efek Latar (Overlay 2D)</label>
+      <select id="bgOverlaySelect">
+        <option value="none" selected>Tidak Ada</option>
+        <option value="snow">Salju Turun (Snow)</option>
+        <option value="stars">Bintang Angkasa (Stars)</option>
+        <option value="rain">Hujan Gerimis (Rain)</option>
+        <option value="bubbles">Gelembung Air (Bubbles)</option>
+      </select>
+    </div>
+    <div class="field" id="bgOverlayIntensityField" style="display:none;">
+      <label>Intensitas Efek</label>
+      <div class="slider-row">
+        <input type="range" id="bgOverlayIntensity" min="0.3" max="2" step="0.05" value="1">
+        <span class="val" id="bgOverlayIntensityVal">1.0x</span>
+      </div>
+    </div>
+    <p class="hint">Tanpa latar yang diunggah, studio menampilkan gradasi animasi bawaan agar pratinjau tetap hidup.</p>
+  </aside>
+
+  <!-- VISUALIZER PANEL -->
+  <aside class="panel" id="panel-visualizer">
+    <h2>Visualizer</h2>
+
+    <div class="field">
+      <label>Lapisan Visualizer</label>
+      <div id="vizLayerList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <button class="btn btn-sm btn-ghost" id="vizAddLayerBtn" style="width:100%;margin-top:8px;justify-content:center;">+ Tambah Visualizer</button>
+    </div>
+
+    <div class="toggle-line">
+      <label>Tampilkan Lapisan Ini</label>
+      <label class="switch"><input type="checkbox" id="vizShow" checked><div class="track"></div><div class="knob"></div></label>
+    </div>
+    <div class="toggle-line">
+      <label>✨ Mode Epic</label>
+      <label class="switch"><input type="checkbox" id="vizEpic" checked><div class="track"></div><div class="knob"></div></label>
+    </div>
+    <div class="field">
+      <label>Gaya</label>
+      <div class="style-grid" id="vizStyleGrid">
+        <button class="style-opt active" data-style="bars"><svg viewBox="0 0 24 16"><g stroke="currentColor" stroke-width="2"><path d="M2 14V8M7 14V3M12 14v-9M17 14V6M22 14v-5"/></g></svg><span>Bar</span></button>
+        <button class="style-opt" data-style="bars-center"><svg viewBox="0 0 24 16"><g stroke="currentColor" stroke-width="2"><path d="M2 8v5M7 8v-5M12 8v6M17 8v-4M22 8v3"/></g></svg><span>Simetri</span></button>
+        <button class="style-opt" data-style="bars-round"><svg viewBox="0 0 24 16"><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 14V8M7 14V3M12 14v-9M17 14V6M22 14v-5"/></g></svg><span>Bulat</span></button>
+        <button class="style-opt" data-style="wave"><svg viewBox="0 0 24 16"><path d="M1 8c2 0 2-6 4-6s2 12 4 12 2-10 4-10 2 8 4 8 2-7 4-7 2 5 4 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Gelombang</span></button>
+        <button class="style-opt" data-style="radial"><svg viewBox="0 0 24 16"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6"><path d="M12 4V1M12 15v-3M16 8h3M5 8h3"/></g></svg><span>Radial</span></button>
+        <button class="style-opt" data-style="dots"><svg viewBox="0 0 24 16"><g fill="currentColor"><circle cx="3" cy="11" r="1.6"/><circle cx="8" cy="6" r="1.6"/><circle cx="13" cy="9" r="1.6"/><circle cx="18" cy="4" r="1.6"/><circle cx="22" cy="10" r="1.6"/></g></svg><span>Partikel</span></button>
+        <button class="style-opt" data-style="trap"><svg viewBox="0 0 24 16"><rect x="9.5" y="5" width="5" height="6" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.5"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 1.5v1.3M12 13.2v1.3M3 8h1.3M19.7 8H21M5.6 3.1l.9.9M17.5 4l.9-.9M5.6 12.9l.9-.9M17.5 12l.9.9"/></g></svg><span>Trap Nation</span></button>
+
+        <!-- NEW 3D STYLES -->
+        <button class="style-opt" data-style="3d-bars"><svg viewBox="0 0 24 16"><path d="M2 13V8l4-2v5M8 11V6l4-2v5M14 13V8l4-2v5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 8l4-2 4 2-4 2zM8 6l4-2 4 2-4 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Batang 3D</span></button>
+        <button class="style-opt" data-style="3d-speaker"><svg viewBox="0 0 24 16"><rect x="6" y="2" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Speaker 3D</span></button>
+      </div>
+    </div>
+
+    <!-- NEW 3D CAMERA SETTINGS -->
+    <div class="field" id="settings3DField" style="display:none;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px;">
+      <label style="margin-bottom:8px;color:var(--accent-3);display:block;font-weight:700;">⚙ Kamera Visualizer 3D</label>
+      <div class="toggle-line" style="margin-bottom:10px;">
+        <label>Rotasi Kamera Otomatis</label>
+        <label class="switch"><input type="checkbox" id="camAutoRotate" checked><div class="track"></div><div class="knob"></div></label>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Sudut Kamera (Pitch)</label>
+        <div class="slider-row">
+          <input type="range" id="camPitch" min="-45" max="45" step="1" value="15">
+          <span class="val" id="camPitchVal">15°</span>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Sudut Kamera (Yaw)</label>
+        <div class="slider-row">
+          <input type="range" id="camYaw" min="-90" max="90" step="1" value="0">
+          <span class="val" id="camYawVal">0°</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW 3D PARTICLES IN OUTSIDE WINDOW SETTINGS -->
+    <div class="field" id="particleWindowField" style="display:none;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px;">
+      <label style="margin-bottom:8px;color:var(--accent-1);display:block;font-weight:700;">🌌 Partikel Luar Jendela (3D)</label>
+      <div class="toggle-line" style="margin-bottom:10px;">
+        <label>Aktifkan Partikel Jendela</label>
+        <label class="switch"><input type="checkbox" id="partWindowShow" checked><div class="track"></div><div class="knob"></div></label>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Jumlah Partikel</label>
+        <div class="slider-row">
+          <input type="range" id="partWindowCount" min="50" max="500" step="25" value="200">
+          <span class="val" id="partWindowCountVal">200</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" id="radialIconField" style="display:none;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:12px;">
+      <label style="margin-bottom:8px;">Ikon / Gambar Tengah <span style="color:var(--text-2);font-weight:500;">(Radial / Trap / Speaker 3D)</span></label>
+      <div class="upload-box" id="radialIconUpload" style="padding:12px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 16-5-5-4 4-3-3-6 6"/></svg>
+        <div class="t1">Unggah ikon / logo</div>
+        <div class="t2">PNG, JPG, SVG</div>
+      </div>
+      <input type="file" id="radialIconInput" accept="image/*" hidden>
+      <div id="radialIconChip" style="display:none" class="file-chip">
+        <img id="radialIconThumb" style="width:22px;height:22px;border-radius:50%;object-fit:cover;flex:0 0 auto;">
+        <div class="name" id="radialIconName">—</div>
+        <button id="radialIconRemove">✕</button>
+      </div>
+      <div class="toggle-line" style="margin-top:12px;margin-bottom:0;">
+        <label>Putar Ikon</label>
+        <label class="switch"><input type="checkbox" id="radialIconRotate" checked><div class="track"></div><div class="knob"></div></label>
+      </div>
+      <div class="toggle-line" style="margin-top:10px;margin-bottom:0;">
+        <label>Pulsasi Beat</label>
+        <label class="switch"><input type="checkbox" id="radialIconPulse" checked><div class="track"></div><div class="knob"></div></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Mode Warna</label>
+      <div class="seg" id="vizColorModeSeg">
+        <button type="button" class="active" data-mode="gradient">Gradasi</button>
+        <button type="button" data-mode="rainbow">🌈 Pelangi</button>
+      </div>
+    </div>
+    <div class="field" id="vizGradientColors">
+      <label>Warna Gradasi</label>
+      <div class="row2">
+        <div class="color-field"><input type="color" id="vizColor1" value="#8b5cf6"><span>Awal</span></div>
+        <div class="color-field"><input type="color" id="vizColor2" value="#ec4899"><span>Akhir</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Jumlah Batang / Resolusi</label>
+      <div class="slider-row">
+        <input type="range" id="vizBars" min="16" max="128" step="4" value="64">
+        <span class="val" id="vizBarsVal">64</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Sensitivitas</label>
+      <div class="slider-row">
+        <input type="range" id="vizSensitivity" min="0.5" max="2.5" step="0.05" value="1.4">
+        <span class="val" id="vizSensitivityVal">1.4x</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Ukuran Visualizer</label>
+      <div class="row2">
+        <div class="slider-row"><input type="range" id="vizScaleX" min="0.4" max="2" step="0.02" value="1"><span class="val" id="vizScaleXVal">1.0x</span></div>
+        <div class="slider-row"><input type="range" id="vizScaleY" min="0.4" max="2" step="0.02" value="1"><span class="val" id="vizScaleYVal">1.0x</span></div>
+      </div>
+      <div class="hint" style="margin-top:6px;">Kiri: lebar (X) &nbsp;·&nbsp; Kanan: tinggi (Y)</div>
+    </div>
+    <div class="field">
+      <label>Posisi Visualizer</label>
+      <div class="row2">
+        <div class="slider-row"><input type="range" id="vizPosX" min="0" max="100" step="1" value="50"><span class="val" id="vizPosXVal">50%</span></div>
+        <div class="slider-row"><input type="range" id="vizPosY" min="0" max="100" step="1" value="88"><span class="val" id="vizPosYVal">88%</span></div>
+      </div>
+      <div class="hint" style="margin-top:6px;">Kiri: posisi X &nbsp;·&nbsp; Kanan: posisi Y. Bisa juga diseret langsung di pratinjau.</div>
+    </div>
+    <div class="field">
+      <label>Cerminkan (Mirror)</label>
+      <div class="seg" id="vizMirrorSeg">
+        <button type="button" class="active" data-mirror="none">Tidak Ada</button>
+        <button type="button" data-mirror="h">↔ Horizontal</button>
+        <button type="button" data-mirror="v">↕ Vertikal</button>
+      </div>
+      <div class="hint" style="margin-top:6px;">Menambahkan salinan cerminan lapisan ini secara otomatis di sisi berlawanan.</div>
+    </div>
+
+    <div class="field">
+      <label>Opasitas</label>
+      <div class="slider-row">
+        <input type="range" id="vizOpacity" min="0.1" max="1" step="0.01" value="0.95">
+        <span class="val" id="vizOpacityVal">95%</span>
+      </div>
+    </div>
+    <div class="toggle-line">
+      <label>Glow / Bloom</label>
+      <label class="switch"><input type="checkbox" id="vizGlow" checked><div class="track"></div><div class="knob"></div></label>
+    </div>
+  </aside>
+
+  <!-- IMAGE / STICKER LAYERS PANEL -->
+  <aside class="panel" id="panel-image">
+    <h2>Gambar</h2>
+    <div class="field">
+      <label>Lapisan Gambar</label>
+      <div id="imgLayerList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <button class="btn btn-sm btn-ghost" id="imgAddLayerBtn" style="width:100%;margin-top:8px;justify-content:center;">+ Tambah Gambar</button>
+    </div>
+    <div id="imgEmptyHint" class="hint">Belum ada lapisan gambar. Klik "+ Tambah Gambar" untuk menambahkan logo, stiker, atau foto ke atas video.</div>
+    <div id="imgLayerEditor" style="display:none;">
+      <div class="field">
+        <div class="upload-box" id="imgUpload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 20h16"/></svg>
+          <div class="t1">Unggah gambar</div>
+          <div class="t2">PNG, JPG, SVG, WEBP</div>
+        </div>
+        <input type="file" id="imgInput" accept="image/*" hidden>
+        <div id="imgChip" style="display:none" class="file-chip">
+          <img id="imgThumb" style="width:22px;height:22px;border-radius:5px;object-fit:cover;flex:0 0 auto;">
+          <div class="name" id="imgName">—</div>
+          <button id="imgRemoveFile">✕</button>
+        </div>
+      </div>
+      <div class="toggle-line">
+        <label>Tampilkan Lapisan Ini</label>
+        <label class="switch"><input type="checkbox" id="imgShow" checked><div class="track"></div><div class="knob"></div></label>
+      </div>
+      <div class="field">
+        <label>Ukuran (% lebar video)</label>
+        <div class="slider-row">
+          <input type="range" id="imgSize" min="4" max="90" step="1" value="28">
+          <span class="val" id="imgSizeVal">28%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Posisi</label>
+        <div class="row2">
+          <div class="slider-row"><input type="range" id="imgPosX" min="0" max="100" step="1" value="50"><span class="val" id="imgPosXVal">50%</span></div>
+          <div class="slider-row"><input type="range" id="imgPosY" min="0" max="100" step="1" value="50"><span class="val" id="imgPosYVal">50%</span></div>
+        </div>
+        <div class="hint" style="margin-top:6px;">Bisa juga diseret langsung di pratinjau.</div>
+      </div>
+      <div class="field">
+        <label>Rotasi</label>
+        <div class="slider-row">
+          <input type="range" id="imgRotation" min="-180" max="180" step="1" value="0">
+          <span class="val" id="imgRotationVal">0°</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Opasitas</label>
+        <div class="slider-row">
+          <input type="range" id="imgOpacity" min="0.05" max="1" step="0.01" value="1">
+          <span class="val" id="imgOpacityVal">100%</span>
+        </div>
+      </div>
+      <div class="toggle-line">
+        <label>Bingkai Bulat</label>
+        <label class="switch"><input type="checkbox" id="imgRound"><div class="track"></div><div class="knob"></div></label>
+      </div>
+      <button class="btn btn-sm btn-danger" id="imgDeleteBtn" style="width:100%;justify-content:center;margin-top:6px;">Hapus Lapisan Ini</button>
+    </div>
+  </aside>
+
+  <!-- TEXT / TITLE PANEL -->
+  <aside class="panel" id="panel-text">
+    <h2>Teks Judul</h2>
+    <div class="toggle-line">
+      <label>Tampilkan Judul</label>
+      <label class="switch"><input type="checkbox" id="titleShow" checked><div class="track"></div><div class="knob"></div></label>
+    </div>
+    <div class="field">
+      <label>Isi Teks</label>
+      <input type="text" id="titleText" value="Beautiful Footage">
+    </div>
+    <div class="field">
+      <label>Font</label>
+      <select id="titleFont">
+        <option value="'Caveat',cursive" selected>Caveat (Script)</option>
+        <option value="'Playfair Display',serif">Playfair Display</option>
+        <option value="'Bebas Neue',sans-serif">Bebas Neue</option>
+        <option value="'Poppins',sans-serif">Poppins</option>
+        <option value="'Plus Jakarta Sans',sans-serif">Jakarta Sans</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Ukuran</label>
+        <div class="slider-row">
+          <input type="range" id="titleSize" min="20" max="100" step="1" value="46">
+          <span class="val" id="titleSizeVal">46</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Warna</label>
+        <input type="color" id="titleColor" value="#ffffff" style="width:100%;height:36px;">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Posisi X</label>
+        <div class="slider-row">
+          <input type="range" id="titleX" min="0" max="100" step="1" value="78">
+          <span class="val" id="titleXVal">78%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Posisi Y</label>
+        <div class="slider-row">
+          <input type="range" id="titleY" min="0" max="100" step="1" value="12">
+          <span class="val" id="titleYVal">12%</span>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Tarik langsung teks judul di area pratinjau untuk memindahkan posisinya.</p>
+  </aside>
+
+  <!-- LYRICS PANEL -->
+  <aside class="panel" id="panel-lyrics">
+    <h2>Lirik</h2>
+    <div class="toggle-line">
+      <label>Tampilkan Lirik</label>
+      <label class="switch"><input type="checkbox" id="lyricsShow" checked><div class="track"></div><div class="knob"></div></label>
+    </div>
+
+    <div class="field" style="background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:12px;">
+      <label style="margin-bottom:4px;">⚡ Auto Lirik (Groq Whisper AI)</label>
+      <p class="hint" style="margin-top:0;margin-bottom:10px;">Transkrip otomatis lirik dari trek audio yang sudah diunggah, lengkap dengan waktu tiap larik.</p>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Groq API Key</label>
+        <div style="display:flex;gap:6px;">
+          <input type="password" id="groqApiKey" placeholder="gsk_..." style="flex:1;">
+          <button class="btn btn-sm" id="groqKeyToggle" type="button" title="Tampilkan/sembunyikan">👁</button>
+        </div>
+        <p class="hint">Dapatkan API key gratis di <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--accent-1);">console.groq.com/keys</a>. Key hanya disimpan sementara di memori tab ini (hilang saat halaman dimuat ulang) dan dikirim langsung ke Groq, tidak melalui server lain.</p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Model</label>
+          <select id="whisperModel">
+            <option value="whisper-large-v3-turbo" selected>V3 Turbo (cepat)</option>
+            <option value="whisper-large-v3">V3 (akurat)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Bahasa</label>
+          <select id="whisperLang">
+            <option value="" selected>Deteksi Otomatis</option>
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="pt">Portuguese</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="zh">Chinese</option>
+            <option value="ar">Arabic</option>
+            <option value="hi">Hindi</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" id="autoLyricsBtn" type="button" style="width:100%;justify-content:center;margin-top:4px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg>
+        Transkrip Otomatis dari Audio
+      </button>
+      <p class="hint" id="autoLyricsStatus" style="display:none;margin-top:8px;"></p>
+    </div>
+
+    <div class="field" style="margin-top:16px;">
+      <label>Teks Lirik (satu baris per larik)</label>
+      <textarea id="lyricsText" placeholder="Tulis lirik di sini, satu baris per larik...">Beautiful footage of the sea
+Keep your eyes on me
+That I see you, with the coffee
+Sunlight over your shoulder
+In the morning, we roll
+Into the afternoon</textarea>
+    </div>
+    <div class="row2" style="margin-bottom:14px;">
+      <button class="btn btn-sm" id="lyricsApply">↻ Terapkan Teks</button>
+      <button class="btn btn-sm" id="lyricsAutoSync">⚡ Bagi Waktu Otomatis</button>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Sinkronisasi Manual (Tap Sync)</label>
+      <div class="hint" style="margin-top:0;margin-bottom:8px;">Putar audio, lalu klik "Tandai" tepat saat larik tersebut mulai dinyanyikan.</div>
+      <div id="lyricList"></div>
+    </div>
+
+    <h2 style="margin-top:18px;">Gaya Teks Lirik</h2>
+    <div class="field">
+      <label>Font</label>
+      <select id="lyricFont">
+        <option value="'Caveat',cursive" selected>Caveat (Script)</option>
+        <option value="'Playfair Display',serif">Playfair Display</option>
+        <option value="'Bebas Neue',sans-serif">Bebas Neue</option>
+        <option value="'Poppins',sans-serif">Poppins</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Ukuran</label>
+        <div class="slider-row">
+          <input type="range" id="lyricSize" min="18" max="64" step="1" value="34">
+          <span class="val" id="lyricSizeVal">34</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Warna Aktif</label>
+        <input type="color" id="lyricActiveColor" value="#ec4899" style="width:100%;height:36px;">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Warna Non-aktif</label>
+        <input type="color" id="lyricBaseColor" value="#ffffff" style="width:100%;height:36px;">
+      </div>
+      <div class="field">
+        <label>Animasi</label>
+        <select id="lyricAnim">
+          <option value="fade" selected>Fade</option>
+          <option value="pop">Pop / Scale</option>
+          <option value="slide">Slide Up</option>
+        </select>
+      </div>
+    </div>
+    <div class="toggle-line">
+      <label>Glow Teks</label>
+      <label class="switch"><input type="checkbox" id="lyricGlow" checked><div class="track"></div><div class="knob"></div></label>
+    </div>
+  </aside>
+
+  <!-- EXPORT PANEL -->
+  <aside class="panel" id="panel-export">
+    <h2>Ekspor Video</h2>
+    <p class="hint" style="margin-top:0;">Studio merekam canvas pratinjau secara real-time bersama audio menjadi file video <b>.webm</b> yang bisa diunduh.</p>
+    <div class="field">
+      <label>Resolusi Output</label>
+      <input type="text" value="1280 × 720 (16:9)" disabled style="opacity:.6;">
+    </div>
+    <div class="field">
+      <label>Durasi</label>
+      <input type="text" id="exportDuration" value="—" disabled style="opacity:.6;">
+    </div>
+    <button class="btn-primary" id="exportStartBtn" style="width:100%;justify-content:center;padding:11px;font-size:13px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>
+      Mulai Rekam &amp; Ekspor
+    </button>
+    <p class="hint">Pastikan audio sudah diunggah. Proses berjalan sepanjang durasi lagu — jangan tutup tab selama proses berlangsung.</p>
+  </aside>
+
+  <div class="panel-backdrop" id="panelBackdrop"></div>
+
+  <!-- MAIN PREVIEW -->
+  <main class="preview">
+    <div class="canvas-wrap">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="stage" width="1280" height="720"></canvas>
+        <div class="draghint" id="dragHint" style="display:none;">Seret untuk memindahkan</div>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="playbtn" id="playBtn">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>
+      </button>
+      <span class="time" id="curTime">0:00</span>
+      <div class="seekwrap"><input type="range" id="seek" min="0" max="100" step="0.1" value="0"></div>
+      <span class="time" id="durTime">0:00</span>
+    </div>
+  </main>
+
+</div>
+
+<audio id="audioEl" crossorigin="anonymous"></audio>
+<video id="bgVideoEl" hidden muted loop playsinline></video>
+<img id="bgImageEl" hidden>
+<img id="fgImageEl" hidden>
+
+<!-- Export modal -->
+<div class="modal-bg" id="exportModal">
+  <div class="modal">
+    <div class="spinner"></div>
+    <h3>Merekam Video…</h3>
+    <p>Mohon tunggu, studio sedang merender visualizer, latar, dan lirik menjadi satu file video.</p>
+    <div class="progresstrack"><div class="progressbar" id="exportProgressBar"></div></div>
+    <div class="ptime" id="exportProgressTime">0:00 / 0:00</div>
+    <button class="btn btn-danger" id="exportCancelBtn" style="width:100%;justify-content:center;">Batalkan</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== STATE ===================== */
+  var state = {
+    audio: { loaded:false, name:'', duration:0, file:null },
+    bg: { type:null, blur:0, dark:0.25, overlay:'none', overlayIntensity:1, fgLoaded:false, fgName:'' },
+    viz: { show:true, epic:true, style:'bars', colorMode:'gradient', color1:'#8b5cf6', color2:'#ec4899', bars:64, sensitivity:1.4, opacity:0.95, glow:true,
+           scaleX:1, scaleY:1, posX:50, posY:88, mirror:'none',
+           radialIcon:{ el:null, rotate:true, pulse:true },
+           camAutoRotate:true, camPitch:15, camYaw:0, partWindowShow:true, partWindowCount:200 },
+    title: { show:true, text:'Beautiful Footage', font:"'Caveat',cursive", size:46, color:'#ffffff', x:78, y:12 },
+    lyrics: { show:true, lines:[], font:"'Caveat',cursive", size:34, activeColor:'#ec4899', baseColor:'#ffffff', anim:'fade', glow:true },
+    activeVizLayer: 0,
+    imgLayers: [],
+    activeImgLayer: -1
+  };
+  state.vizLayers = [ state.viz ]; // state.viz always points at the layer currently being edited/rendered
+
+  /* ===================== DOM REFS ===================== */
+  var $ = function(id){ return document.getElementById(id); };
+  var canvas = $('stage'), ctx = canvas.getContext('2d');
+  var audioEl = $('audioEl'), bgVideoEl = $('bgVideoEl'), bgImageEl = $('bgImageEl'), fgImageEl = $('fgImageEl');
+  var playBtn = $('playBtn'), playIcon = $('playIcon'), seek = $('seek'), curTimeEl = $('curTime'), durTimeEl = $('durTime');
+
+  /* ===================== THREE.JS 3D VARIABLES ===================== */
+  var threeRenderer, threeCamera, particlesScene, main3Scene;
+  var speakerGroup, speakerCone, speakerDustCap;
+  var barMeshes = [];
+  var particleSystem, particleGeometry, particleCount = 200;
+  var threeCanvas;
+  var visualizer3DGroup;
+
+  function initThree() {
+    threeCanvas = document.createElement('canvas');
+    threeCanvas.width = 1280;
+    threeCanvas.height = 720;
+
+    try {
+      threeRenderer = new THREE.WebGLRenderer({ canvas: threeCanvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      threeRenderer.setSize(1280, 720);
+      threeRenderer.autoClear = true;
+    } catch (e) {
+      console.error("WebGL/Three.js not supported:", e);
+      return;
+    }
+
+    threeCamera = new THREE.PerspectiveCamera(45, 1280 / 720, 1, 2000);
+    threeCamera.position.set(0, 0, 800);
+
+    particlesScene = new THREE.Scene();
+    main3Scene = new THREE.Scene();
+
+    // Lights
+    var ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    particlesScene.add(ambientLight.clone());
+    main3Scene.add(ambientLight);
+
+    var dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    dirLight.position.set(200, 400, 300);
+    main3Scene.add(dirLight);
+
+    var pointLight = new THREE.PointLight(0x8b5cf6, 1.2, 600);
+    pointLight.position.set(0, 0, 180);
+    main3Scene.add(pointLight);
+
+    // Create visualizer group for offset/position drag
+    visualizer3DGroup = new THREE.Group();
+    main3Scene.add(visualizer3DGroup);
+
+    // Create speaker group
+    speakerGroup = new THREE.Group();
+
+    // Outer cabinet
+    var cabGeom = new THREE.CylinderGeometry(130, 130, 50, 32);
+    var cabMat = new THREE.MeshStandardMaterial({ color: 0x1f2330, roughness: 0.65, metalness: 0.25 });
+    var cabinet = new THREE.Mesh(cabGeom, cabMat);
+    cabinet.rotation.x = Math.PI / 2;
+    speakerGroup.add(cabinet);
+
+    // Torus surround
+    var surroundGeom = new THREE.TorusGeometry(88, 10, 16, 80);
+    var surroundMat = new THREE.MeshStandardMaterial({ color: 0x0c0e14, roughness: 0.9 });
+    var surround = new THREE.Mesh(surroundGeom, surroundMat);
+    surround.position.z = 26;
+    speakerGroup.add(surround);
+
+    // Cone
+    var coneGeom = new THREE.ConeGeometry(86, -30, 32, 1, true);
+    var coneMat = new THREE.MeshStandardMaterial({ color: 0x272b3a, roughness: 0.5, metalness: 0.1 });
+    speakerCone = new THREE.Mesh(coneGeom, coneMat);
+    speakerCone.rotation.x = Math.PI / 2;
+    speakerCone.position.z = 20;
+    speakerGroup.add(speakerCone);
+
+    // Dust cap
+    var capGeom = new THREE.SphereGeometry(28, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+    var capMat = new THREE.MeshStandardMaterial({ color: 0x181a24, roughness: 0.45 });
+    speakerDustCap = new THREE.Mesh(capGeom, capMat);
+    speakerDustCap.rotation.x = Math.PI / 2;
+    speakerDustCap.position.z = 26;
+    speakerGroup.add(speakerDustCap);
+
+    visualizer3DGroup.add(speakerGroup);
+
+    // Create 3D Bars
+    var numBars = 64;
+    var barWidth = 10;
+    var barDepth = 10;
+    var radius = 220;
+
+    for (var i = 0; i < numBars; i++) {
+      var barGeom = new THREE.BoxGeometry(barWidth, 1, barDepth);
+      var barMat = new THREE.MeshStandardMaterial({
+        color: 0x8b5cf6,
+        roughness: 0.25,
+        metalness: 0.75,
+        emissive: 0x8b5cf6,
+        emissiveIntensity: 0.15
+      });
+      var bar = new THREE.Mesh(barGeom, barMat);
+
+      var angle = (i / numBars) * Math.PI * 2;
+      bar.position.x = Math.cos(angle) * radius;
+      bar.position.y = Math.sin(angle) * radius;
+      bar.position.z = 0;
+
+      bar.rotation.z = angle - Math.PI / 2;
+      visualizer3DGroup.add(bar);
+      barMeshes.push(bar);
+    }
+
+    initThreeParticles();
+  }
+
+  function initThreeParticles() {
+    if (!particlesScene) return;
+    if (particleSystem) particlesScene.remove(particleSystem);
+
+    particleCount = state.viz.partWindowCount !== undefined ? state.viz.partWindowCount : 200;
+    particleGeometry = new THREE.BufferGeometry();
+    var positions = new Float32Array(particleCount * 3);
+    var velocities = [];
+
+    for (var i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 1600;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 900;
+      positions[i * 3 + 2] = -Math.random() * 800 - 100;
+
+      velocities.push({
+        x: (Math.random() - 0.5) * 20,
+        y: (Math.random() - 0.5) * 20,
+        z: Math.random() * 250 + 60
+      });
+    }
+
+    particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    var pMat = new THREE.PointsMaterial({
+      color: 0x34e2c0,
+      size: 5.5,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending
+    });
+
+    particleSystem = new THREE.Points(particleGeometry, pMat);
+    particleSystem.userData = { velocities: velocities };
+    particlesScene.add(particleSystem);
+  }
+
+  function updateThreeParticles(dt) {
+    if (!particleSystem) return;
+    var posAttr = particleGeometry.attributes.position;
+    var positions = posAttr.array;
+    var velocities = particleSystem.userData.velocities;
+
+    for (var i = 0; i < particleCount; i++) {
+      positions[i * 3 + 2] += velocities[i].z * dt * (1 + lastBass * 1.5);
+      positions[i * 3] += velocities[i].x * dt * (1 + lastBass * 0.3);
+      positions[i * 3 + 1] += velocities[i].y * dt * (1 + lastBass * 0.3);
+
+      if (positions[i * 3 + 2] > 200) {
+        positions[i * 3] = (Math.random() - 0.5) * 1600;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 900;
+        positions[i * 3 + 2] = -800;
+      }
+    }
+    posAttr.needsUpdate = true;
+  }
+
+  function updateThreeCamera(dt) {
+    if (!threeCamera) return;
+    var pitch = (state.viz.camPitch !== undefined ? state.viz.camPitch : 15) * Math.PI / 180;
+
+    if (state.viz.camAutoRotate) {
+      var time = performance.now() * 0.00025;
+      threeCamera.position.x = Math.sin(time) * Math.cos(pitch) * 800;
+      threeCamera.position.y = Math.sin(pitch) * 800;
+      threeCamera.position.z = Math.cos(time) * Math.cos(pitch) * 800;
+    } else {
+      var yaw = (state.viz.camYaw !== undefined ? state.viz.camYaw : 0) * Math.PI / 180;
+      threeCamera.position.x = Math.sin(yaw) * Math.cos(pitch) * 800;
+      threeCamera.position.y = Math.sin(pitch) * 800;
+      threeCamera.position.z = Math.cos(yaw) * Math.cos(pitch) * 800;
+    }
+    threeCamera.lookAt(0, 0, 0);
+  }
+
+  function updateThreeVisualizer(data, dt) {
+    if (!speakerGroup || !visualizer3DGroup) return;
+
+    var style = state.viz.style;
+    var sens = state.viz.sensitivity || 1.4;
+    var sX = Math.max(0.1, state.viz.scaleX);
+    var sY = Math.max(0.1, state.viz.scaleY);
+
+    // Scale visualizer group based on UX size settings
+    visualizer3DGroup.scale.set(sX, sY, (sX + sY)/2);
+
+    // Position visualizer group based on drag coordinates
+    var targetX = (state.viz.posX - 50) * 11.7;
+    var targetY = (state.viz.posY - 50) * -6.6;
+    visualizer3DGroup.position.set(targetX, targetY, 0);
+
+    speakerGroup.visible = (style === '3d-speaker');
+    if (speakerGroup.visible) {
+      var scaleVal = 1 + lastBass * 0.18;
+      speakerGroup.scale.set(scaleVal, scaleVal, scaleVal);
+      speakerCone.position.z = 20 - lastBass * 18;
+      speakerDustCap.position.z = 26 - lastBass * 15;
+    }
+
+    var showBars = (style === '3d-bars' || style === '3d-speaker');
+    var numBars = barMeshes.length;
+    var radius = 220;
+
+    for (var i = 0; i < numBars; i++) {
+      var bar = barMeshes[i];
+      bar.visible = showBars;
+
+      if (showBars) {
+        var val = data[i] || 0;
+        var scaleH = 1 + val * 180 * sens;
+        bar.scale.y = scaleH;
+
+        var angle = (i / numBars) * Math.PI * 2;
+        var R_offset = radius + (scaleH * 0.5);
+        bar.position.x = Math.cos(angle) * R_offset;
+        bar.position.y = Math.sin(angle) * R_offset;
+
+        var colorStr = vizColorAt(i / numBars);
+        bar.material.color.set(colorStr);
+        bar.material.emissive.set(colorStr);
+        bar.material.emissiveIntensity = 0.12 + val * 0.65;
+      }
+    }
+  }
+
+  /* ===================== SIDEBAR NAV ===================== */
+  var navitems = document.querySelectorAll('.navitem');
+  var panelBackdrop = $('panelBackdrop');
+  function closeAllPanels(){
+    navitems.forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+    panelBackdrop.classList.remove('show');
+  }
+  function openPanel(name){
+    navitems.forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelector('.navitem[data-panel="'+name+'"]').classList.add('active');
+    $('panel-' + name).classList.add('active');
+    panelBackdrop.classList.add('show');
+  }
+  navitems.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var wasActive = btn.classList.contains('active');
+      if (wasActive){ closeAllPanels(); }
+      else { openPanel(btn.dataset.panel); }
+    });
+  });
+  panelBackdrop.addEventListener('click', closeAllPanels);
+
+  /* ===================== AUDIO SETUP ===================== */
+  var audioCtx = null, analyser = null, sourceNode = null, streamDest = null;
+  var freqData = null;
+
+  function ensureAudioGraph(){
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    sourceNode = audioCtx.createMediaElementSource(audioEl);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.82;
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+    streamDest = audioCtx.createMediaStreamDestination();
+    sourceNode.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    analyser.connect(streamDest);
+  }
+
+  $('audioUpload').addEventListener('click', function(){ $('audioInput').click(); });
+  $('audioInput').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var url = URL.createObjectURL(f);
+    audioEl.src = url;
+    ensureAudioGraph();
+    state.audio.loaded = true; state.audio.name = f.name; state.audio.file = f;
+    $('audioChip').style.display = 'flex';
+    $('audioName').textContent = f.name;
+    audioEl.onloadedmetadata = function(){
+      state.audio.duration = audioEl.duration;
+      durTimeEl.textContent = formatTime(audioEl.duration);
+      $('exportDuration').value = formatTime(audioEl.duration);
+      buildLyricListUI();
+    };
+  });
+  $('audioRemove').addEventListener('click', function(e){
+    e.stopPropagation();
+    audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load();
+    state.audio.loaded = false; state.audio.duration = 0; state.audio.file = null;
+    $('audioChip').style.display = 'none';
+    durTimeEl.textContent = '0:00'; curTimeEl.textContent='0:00'; seek.value=0;
+    $('exportDuration').value = '—';
+    setPlayingUI(false);
+  });
+  $('volumeRange').addEventListener('input', function(){
+    audioEl.volume = parseFloat(this.value);
+    $('volumeVal').textContent = Math.round(this.value*100)+'%';
+  });
+
+  /* ===================== PLAYBACK ===================== */
+  function setPlayingUI(playing){
+    playIcon.innerHTML = playing
+      ? '<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>'
+      : '<path d="M6 4l14 8-14 8z"/>';
+  }
+  playBtn.addEventListener('click', function(){
+    if (!state.audio.loaded){ flashHint('audio'); return; }
+    ensureAudioGraph();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioEl.paused){
+      audioEl.play();
+      if (state.bg.type === 'video') bgVideoEl.play();
+      setPlayingUI(true);
+    } else {
+      audioEl.pause();
+      if (state.bg.type === 'video') bgVideoEl.pause();
+      setPlayingUI(false);
+    }
+  });
+  audioEl.addEventListener('timeupdate', function(){
+    if (!seekDragging){
+      seek.value = state.audio.duration ? (audioEl.currentTime/state.audio.duration*100) : 0;
+    }
+    curTimeEl.textContent = formatTime(audioEl.currentTime);
+  });
+  audioEl.addEventListener('ended', function(){ setPlayingUI(false); if(state.bg.type==='video') bgVideoEl.pause(); });
+  var seekDragging = false;
+  seek.addEventListener('mousedown', function(){ seekDragging = true; });
+  seek.addEventListener('input', function(){
+    if (state.audio.duration){
+      var t = (this.value/100) * state.audio.duration;
+      audioEl.currentTime = t;
+      if (state.bg.type==='video') bgVideoEl.currentTime = t;
+      curTimeEl.textContent = formatTime(t);
+    }
+  });
+  window.addEventListener('mouseup', function(){ seekDragging = false; });
+
+  function flashHint(panel){
+    openPanel(panel);
+    var box = panel==='audio' ? $('audioUpload') : (panel==='background' ? $('bgUpload') : null);
+    if (box){ box.style.borderColor = '#ec4899'; setTimeout(function(){ box.style.borderColor=''; },900); }
+  }
+
+  /* ===================== BACKGROUND & FOREGROUND ===================== */
+  $('bgUpload').addEventListener('click', function(){ $('bgInput').click(); });
+  $('bgInput').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var url = URL.createObjectURL(f);
+    if (f.type.indexOf('video') === 0){
+      bgVideoEl.src = url; state.bg.type = 'video';
+      bgVideoEl.muted = true; bgVideoEl.loop = true;
+      if (!audioEl.paused) bgVideoEl.play();
+    } else {
+      bgImageEl.src = url; state.bg.type = 'image';
+    }
+    $('bgChip').style.display = 'flex';
+    $('bgName').textContent = f.name;
+  });
+  $('bgRemove').addEventListener('click', function(e){
+    e.stopPropagation();
+    state.bg.type = null;
+    bgVideoEl.removeAttribute('src'); bgImageEl.removeAttribute('src');
+    $('bgChip').style.display = 'none';
+  });
+
+  // FOREGROUND LOGIC
+  $('fgUpload').addEventListener('click', function(){ $('fgInput').click(); });
+  $('fgInput').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var url = URL.createObjectURL(f);
+    fgImageEl.src = url;
+    state.bg.fgLoaded = true;
+    state.bg.fgName = f.name;
+    $('fgChip').style.display = 'flex';
+    $('fgName').textContent = f.name;
+  });
+  $('fgRemove').addEventListener('click', function(e){
+    e.stopPropagation();
+    state.bg.fgLoaded = false;
+    state.bg.fgName = '';
+    fgImageEl.removeAttribute('src');
+    $('fgChip').style.display = 'none';
+  });
+
+  $('bgBlur').addEventListener('input', function(){ state.bg.blur = parseInt(this.value,10); $('bgBlurVal').textContent = this.value+'px'; });
+  $('bgDark').addEventListener('input', function(){ state.bg.dark = parseFloat(this.value); $('bgDarkVal').textContent = Math.round(this.value*100)+'%'; });
+  $('bgOverlaySelect').addEventListener('change', function(){
+    state.bg.overlay = this.value;
+    $('bgOverlayIntensityField').style.display = (this.value === 'none') ? 'none' : 'block';
+    initOverlay(this.value);
+  });
+  $('bgOverlayIntensity').addEventListener('input', function(){
+    state.bg.overlayIntensity = parseFloat(this.value);
+    $('bgOverlayIntensityVal').textContent = this.value+'x';
+    initOverlay(state.bg.overlay);
+  });
+
+  /* ===================== VISUALIZER LAYER MANAGEMENT ===================== */
+  function defaultVizLayer(){
+    return { show:true, epic:true, style:'bars', colorMode:'gradient', color1:'#8b5cf6', color2:'#ec4899',
+      bars:64, sensitivity:1.4, opacity:0.95, glow:true,
+      scaleX:1, scaleY:1, posX:50, posY:88, mirror:'none',
+      radialIcon:{ el:null, rotate:true, pulse:true },
+      camAutoRotate:true, camPitch:15, camYaw:0, partWindowShow:true, partWindowCount:200 };
+  }
+  function renderVizLayerTabs(){
+    var wrap = $('vizLayerList'); wrap.innerHTML = '';
+    state.vizLayers.forEach(function(layer, idx){
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'btn btn-sm' + (idx===state.activeVizLayer ? '' : ' btn-ghost');
+      chip.style.padding = '5px 10px';
+      var label = document.createElement('span'); label.textContent = 'Layer ' + (idx+1);
+      chip.appendChild(label);
+      if (state.vizLayers.length > 1){
+        var x = document.createElement('span');
+        x.textContent = ' ✕'; x.style.opacity = '.6'; x.style.marginLeft = '5px';
+        x.addEventListener('click', function(e){ e.stopPropagation(); removeVizLayer(idx); });
+        chip.appendChild(x);
+      }
+      chip.addEventListener('click', function(){ selectVizLayer(idx); });
+      wrap.appendChild(chip);
+    });
+  }
+  function syncVizPanelFromLayer(layer){
+    $('vizShow').checked = layer.show;
+    $('vizEpic').checked = layer.epic;
+    document.querySelectorAll('#vizStyleGrid .style-opt').forEach(function(b){ b.classList.toggle('active', b.dataset.style===layer.style); });
+
+    // UI field displays
+    $('radialIconField').style.display = (layer.style==='radial' || layer.style==='trap' || layer.style==='3d-speaker') ? 'block' : 'none';
+    var is3D = (layer.style === '3d-bars' || layer.style === '3d-speaker');
+    $('settings3DField').style.display = is3D ? 'block' : 'none';
+    $('particleWindowField').style.display = is3D ? 'block' : 'none';
+
+    document.querySelectorAll('#vizColorModeSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.mode===layer.colorMode); });
+    var rainbow = layer.colorMode === 'rainbow';
+    $('vizGradientColors').style.opacity = rainbow ? '0.4' : '1';
+    $('vizGradientColors').style.pointerEvents = rainbow ? 'none' : 'auto';
+    $('vizColor1').value = layer.color1;
+    $('vizColor2').value = layer.color2;
+    $('vizBars').value = layer.bars; $('vizBarsVal').textContent = layer.bars;
+    $('vizSensitivity').value = layer.sensitivity; $('vizSensitivityVal').textContent = layer.sensitivity+'x';
+    $('vizOpacity').value = layer.opacity; $('vizOpacityVal').textContent = Math.round(layer.opacity*100)+'%';
+    $('vizGlow').checked = layer.glow;
+    $('vizScaleX').value = layer.scaleX; $('vizScaleXVal').textContent = layer.scaleX+'x';
+    $('vizScaleY').value = layer.scaleY; $('vizScaleYVal').textContent = layer.scaleY+'x';
+    $('vizPosX').value = layer.posX; $('vizPosXVal').textContent = layer.posX+'%';
+    $('vizPosY').value = layer.posY; $('vizPosYVal').textContent = layer.posY+'%';
+    document.querySelectorAll('#vizMirrorSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.mirror===layer.mirror); });
+
+    if (layer.radialIcon.el){
+      $('radialIconChip').style.display = 'flex';
+      $('radialIconThumb').src = layer.radialIcon.el.src;
+      $('radialIconName').textContent = layer.radialIcon.name || 'gambar';
+    } else {
+      $('radialIconChip').style.display = 'none';
+    }
+    $('radialIconRotate').checked = layer.radialIcon.rotate;
+    $('radialIconPulse').checked = layer.radialIcon.pulse;
+
+    // Sync 3D states
+    $('camAutoRotate').checked = layer.camAutoRotate !== undefined ? layer.camAutoRotate : true;
+    $('camPitch').value = layer.camPitch !== undefined ? layer.camPitch : 15;
+    $('camPitchVal').textContent = (layer.camPitch !== undefined ? layer.camPitch : 15) + '°';
+    $('camYaw').value = layer.camYaw !== undefined ? layer.camYaw : 0;
+    $('camYawVal').textContent = (layer.camYaw !== undefined ? layer.camYaw : 0) + '°';
+    $('partWindowShow').checked = layer.partWindowShow !== undefined ? layer.partWindowShow : true;
+    $('partWindowCount').value = layer.partWindowCount !== undefined ? layer.partWindowCount : 200;
+    $('partWindowCountVal').textContent = layer.partWindowCount !== undefined ? layer.partWindowCount : 200;
+  }
+  function selectVizLayer(idx){
+    state.activeVizLayer = idx;
+    state.viz = state.vizLayers[idx];
+    renderVizLayerTabs();
+    syncVizPanelFromLayer(state.viz);
+  }
+  function addVizLayer(){
+    var layer = defaultVizLayer();
+    layer.posY = Math.max(15, (state.vizLayers.length % 3) * 22 + 28);
+    state.vizLayers.push(layer);
+    selectVizLayer(state.vizLayers.length-1);
+  }
+  function removeVizLayer(idx){
+    if (state.vizLayers.length <= 1) return;
+    state.vizLayers.splice(idx,1);
+    if (state.activeVizLayer >= state.vizLayers.length) state.activeVizLayer = state.vizLayers.length-1;
+    state.viz = state.vizLayers[state.activeVizLayer];
+    renderVizLayerTabs();
+    syncVizPanelFromLayer(state.viz);
+  }
+  $('vizAddLayerBtn').addEventListener('click', addVizLayer);
+  document.querySelectorAll('#vizMirrorSeg button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#vizMirrorSeg button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.viz.mirror = btn.dataset.mirror;
+    });
+  });
+
+  /* ===================== VISUALIZER CONTROLS ===================== */
+  $('vizShow').addEventListener('change', function(){ state.viz.show = this.checked; });
+  $('vizEpic').addEventListener('change', function(){ state.viz.epic = this.checked; });
+  var vizStyleDefaults = {
+    'bars':        {x:50,y:88,sx:1,sy:1},
+    'bars-round':  {x:50,y:88,sx:1,sy:1},
+    'bars-center': {x:50,y:60,sx:1,sy:1},
+    'wave':        {x:50,y:76,sx:1,sy:1},
+    'radial':      {x:50,y:50,sx:1,sy:1},
+    'dots':        {x:50,y:88,sx:1,sy:1},
+    'trap':        {x:50,y:46,sx:1,sy:1},
+    '3d-bars':     {x:50,y:50,sx:1,sy:1},
+    '3d-speaker':  {x:50,y:50,sx:1,sy:1}
+  };
+  function applyVizDefaults(style){
+    var d = vizStyleDefaults[style] || {x:50,y:80,sx:1,sy:1};
+    state.viz.posX=d.x; state.viz.posY=d.y; state.viz.scaleX=d.sx; state.viz.scaleY=d.sy;
+    $('vizPosX').value=d.x; $('vizPosY').value=d.y; $('vizScaleX').value=d.sx; $('vizScaleY').value=d.sy;
+    $('vizPosXVal').textContent=d.x+'%'; $('vizPosYVal').textContent=d.y+'%';
+    $('vizScaleXVal').textContent=d.sx.toFixed(1)+'x'; $('vizScaleYVal').textContent=d.sy.toFixed(1)+'x';
+  }
+  document.querySelectorAll('#vizStyleGrid .style-opt').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#vizStyleGrid .style-opt').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.viz.style = btn.dataset.style;
+      applyVizDefaults(state.viz.style);
+
+      var is3D = (state.viz.style === '3d-bars' || state.viz.style === '3d-speaker');
+      $('radialIconField').style.display = (state.viz.style === 'radial' || state.viz.style === 'trap' || state.viz.style === '3d-speaker') ? 'block' : 'none';
+      $('settings3DField').style.display = is3D ? 'block' : 'none';
+      $('particleWindowField').style.display = is3D ? 'block' : 'none';
+    });
+  });
+
+  $('vizColor1').addEventListener('input', function(){ state.viz.color1 = this.value; });
+  $('vizColor2').addEventListener('input', function(){ state.viz.color2 = this.value; });
+  document.querySelectorAll('#vizColorModeSeg button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#vizColorModeSeg button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.viz.colorMode = btn.dataset.mode;
+      var rainbow = state.viz.colorMode === 'rainbow';
+      $('vizGradientColors').style.opacity = rainbow ? '0.4' : '1';
+      $('vizGradientColors').style.pointerEvents = rainbow ? 'none' : 'auto';
+    });
+  });
+  $('vizBars').addEventListener('input', function(){ state.viz.bars = parseInt(this.value,10); $('vizBarsVal').textContent = this.value; });
+  $('vizSensitivity').addEventListener('input', function(){ state.viz.sensitivity = parseFloat(this.value); $('vizSensitivityVal').textContent = this.value+'x'; });
+  $('vizOpacity').addEventListener('input', function(){ state.viz.opacity = parseFloat(this.value); $('vizOpacityVal').textContent = Math.round(this.value*100)+'%'; });
+  $('vizGlow').addEventListener('change', function(){ state.viz.glow = this.checked; });
+  $('vizScaleX').addEventListener('input', function(){ state.viz.scaleX = parseFloat(this.value); $('vizScaleXVal').textContent = this.value+'x'; });
+  $('vizScaleY').addEventListener('input', function(){ state.viz.scaleY = parseFloat(this.value); $('vizScaleYVal').textContent = this.value+'x'; });
+  $('vizPosX').addEventListener('input', function(){ state.viz.posX = parseFloat(this.value); $('vizPosXVal').textContent = this.value+'%'; });
+  $('vizPosY').addEventListener('input', function(){ state.viz.posY = parseFloat(this.value); $('vizPosYVal').textContent = this.value+'%'; });
+
+  // 3D SETTING UI LISTENERS
+  $('camAutoRotate').addEventListener('change', function(){ state.viz.camAutoRotate = this.checked; });
+  $('camPitch').addEventListener('input', function(){ state.viz.camPitch = parseInt(this.value,10); $('camPitchVal').textContent = this.value+'°'; });
+  $('camYaw').addEventListener('input', function(){ state.viz.camYaw = parseInt(this.value,10); $('camYawVal').textContent = this.value+'°'; });
+  $('partWindowShow').addEventListener('change', function(){ state.viz.partWindowShow = this.checked; });
+  $('partWindowCount').addEventListener('input', function(){
+    state.viz.partWindowCount = parseInt(this.value, 10);
+    $('partWindowCountVal').textContent = this.value;
+    initThreeParticles();
+  });
+
+  /* ----- Radial center icon ----- */
+  $('radialIconUpload').addEventListener('click', function(){ $('radialIconInput').click(); });
+  $('radialIconInput').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    var layer = state.viz;
+    img.onload = function(){
+      layer.radialIcon.el = img;
+      // Update central texture for 3D speaker central cap
+      if (speakerDustCap) {
+        var texture = new THREE.Texture(img);
+        texture.needsUpdate = true;
+        speakerDustCap.material.map = texture;
+        speakerDustCap.material.roughness = 0.3;
+        speakerDustCap.material.needsUpdate = true;
+      }
+    };
+    img.src = url;
+    layer.radialIcon.name = f.name;
+    $('radialIconChip').style.display = 'flex';
+    $('radialIconThumb').src = url;
+    $('radialIconName').textContent = f.name;
+  });
+  $('radialIconRemove').addEventListener('click', function(e){
+    e.stopPropagation();
+    state.viz.radialIcon.el = null;
+    state.viz.radialIcon.name = '';
+    if (speakerDustCap) {
+      speakerDustCap.material.map = null;
+      speakerDustCap.material.needsUpdate = true;
+    }
+    $('radialIconChip').style.display = 'none';
+  });
+  $('radialIconRotate').addEventListener('change', function(){ state.viz.radialIcon.rotate = this.checked; });
+  $('radialIconPulse').addEventListener('change', function(){ state.viz.radialIcon.pulse = this.checked; });
+
+  /* ===================== IMAGE LAYER MANAGEMENT ===================== */
+  function defaultImgLayer(){
+    return { el:null, name:'', show:true, size:28, posX:50, posY:50, rotation:0, opacity:1, round:false };
+  }
+  function curImg(){ return state.activeImgLayer>=0 ? state.imgLayers[state.activeImgLayer] : null; }
+  function renderImgLayerTabs(){
+    var wrap = $('imgLayerList'); wrap.innerHTML = '';
+    state.imgLayers.forEach(function(layer, idx){
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'btn btn-sm' + (idx===state.activeImgLayer ? '' : ' btn-ghost');
+      chip.style.padding = '5px 10px';
+      var label = document.createElement('span');
+      var nm = layer.name || ('Gambar '+(idx+1));
+      label.textContent = nm.length>12 ? nm.slice(0,11)+'…' : nm;
+      chip.appendChild(label);
+      var x = document.createElement('span');
+      x.textContent = ' ✕'; x.style.opacity = '.6'; x.style.marginLeft = '5px';
+      x.addEventListener('click', function(e){ e.stopPropagation(); removeImgLayer(idx); });
+      chip.appendChild(x);
+      chip.addEventListener('click', function(){ selectImgLayer(idx); });
+      wrap.appendChild(chip);
+    });
+    $('imgEmptyHint').style.display = state.imgLayers.length===0 ? 'block' : 'none';
+    $('imgLayerEditor').style.display = (state.activeImgLayer>=0 && state.imgLayers.length>0) ? 'block' : 'none';
+  }
+  function syncImgPanelFromLayer(layer){
+    if (!layer) return;
+    $('imgShow').checked = layer.show;
+    $('imgSize').value = layer.size; $('imgSizeVal').textContent = layer.size+'%';
+    $('imgPosX').value = layer.posX; $('imgPosXVal').textContent = layer.posX+'%';
+    $('imgPosY').value = layer.posY; $('imgPosYVal').textContent = layer.posY+'%';
+    $('imgRotation').value = layer.rotation; $('imgRotationVal').textContent = layer.rotation+'°';
+    $('imgOpacity').value = layer.opacity; $('imgOpacityVal').textContent = Math.round(layer.opacity*100)+'%';
+    $('imgRound').checked = layer.round;
+    if (layer.el){
+      $('imgChip').style.display = 'flex';
+      $('imgThumb').src = layer.el.src;
+      $('imgName').textContent = layer.name || 'gambar';
+    } else {
+      $('imgChip').style.display = 'none';
+    }
+  }
+  function selectImgLayer(idx){
+    state.activeImgLayer = idx;
+    renderImgLayerTabs();
+    syncImgPanelFromLayer(curImg());
+  }
+  function addImgLayer(){
+    state.imgLayers.push(defaultImgLayer());
+    selectImgLayer(state.imgLayers.length-1);
+  }
+  function removeImgLayer(idx){
+    state.imgLayers.splice(idx,1);
+    if (state.activeImgLayer >= state.imgLayers.length) state.activeImgLayer = state.imgLayers.length-1;
+    renderImgLayerTabs();
+    if (state.activeImgLayer>=0) syncImgPanelFromLayer(curImg());
+  }
+  $('imgAddLayerBtn').addEventListener('click', addImgLayer);
+  $('imgUpload').addEventListener('click', function(){ if (curImg()) $('imgInput').click(); });
+  $('imgInput').addEventListener('change', function(e){
+    var f = e.target.files[0]; var layer = curImg();
+    if (!f || !layer) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function(){
+      layer.el = img; layer.name = f.name;
+      syncImgPanelFromLayer(layer);
+      renderImgLayerTabs();
+    };
+    img.src = url;
+  });
+  $('imgRemoveFile').addEventListener('click', function(e){
+    e.stopPropagation();
+    var layer = curImg(); if (!layer) return;
+    layer.el = null; layer.name = '';
+    syncImgPanelFromLayer(layer);
+    renderImgLayerTabs();
+  });
+  $('imgShow').addEventListener('change', function(){ if (curImg()) curImg().show = this.checked; });
+  $('imgSize').addEventListener('input', function(){ if (curImg()){ curImg().size = parseFloat(this.value); $('imgSizeVal').textContent = this.value+'%'; } });
+  $('imgPosX').addEventListener('input', function(){ if (curImg()){ curImg().posX = parseFloat(this.value); $('imgPosXVal').textContent = this.value+'%'; } });
+  $('imgPosY').addEventListener('input', function(){ if (curImg()){ curImg().posY = parseFloat(this.value); $('imgPosYVal').textContent = this.value+'%'; } });
+  $('imgRotation').addEventListener('input', function(){ if (curImg()){ curImg().rotation = parseFloat(this.value); $('imgRotationVal').textContent = this.value+'°'; } });
+  $('imgOpacity').addEventListener('input', function(){ if (curImg()){ curImg().opacity = parseFloat(this.value); $('imgOpacityVal').textContent = Math.round(this.value*100)+'%'; } });
+  $('imgRound').addEventListener('change', function(){ if (curImg()) curImg().round = this.checked; });
+  $('imgDeleteBtn').addEventListener('click', function(){
+    if (state.activeImgLayer<0) return;
+    removeImgLayer(state.activeImgLayer);
+  });
+
+  /* ===================== TITLE CONTROLS ===================== */
+  $('titleShow').addEventListener('change', function(){ state.title.show = this.checked; });
+  $('titleText').addEventListener('input', function(){ state.title.text = this.value; });
+  $('titleFont').addEventListener('change', function(){ state.title.font = this.value; });
+  $('titleSize').addEventListener('input', function(){ state.title.size = parseInt(this.value,10); $('titleSizeVal').textContent = this.value; });
+  $('titleColor').addEventListener('input', function(){ state.title.color = this.value; });
+  $('titleX').addEventListener('input', function(){ state.title.x = parseInt(this.value,10); $('titleXVal').textContent = this.value+'%'; });
+  $('titleY').addEventListener('input', function(){ state.title.y = parseInt(this.value,10); $('titleYVal').textContent = this.value+'%'; });
+
+  /* ===================== LYRICS CONTROLS ===================== */
+  function parseLyricsTextarea(){
+    var raw = $('lyricsText').value.split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l.length>0; });
+    var existing = state.lyrics.lines;
+    state.lyrics.lines = raw.map(function(text, i){
+      var prev = existing[i];
+      return { text:text, time: (prev && prev.text===text) ? prev.time : null };
+    });
+  }
+  function buildLyricListUI(){
+    var wrap = $('lyricList'); wrap.innerHTML = '';
+    state.lyrics.lines.forEach(function(line, i){
+      var row = document.createElement('div'); row.className='lyric-line';
+      var badge = document.createElement('div');
+      badge.className = 'badge' + (line.time===null ? ' unset':'');
+      badge.textContent = line.time===null ? '—:—' : formatTime(line.time);
+      var txt = document.createElement('div'); txt.className='txt'; txt.textContent = line.text;
+      var btn = document.createElement('button'); btn.textContent='Tandai';
+      btn.addEventListener('click', function(){
+        if(!state.audio.loaded){ flashHint('audio'); return; }
+        line.time = audioEl.currentTime;
+        badge.classList.remove('unset');
+        badge.textContent = formatTime(line.time);
+      });
+      row.appendChild(badge); row.appendChild(txt); row.appendChild(btn);
+      wrap.appendChild(row);
+    });
+  }
+  $('lyricsApply').addEventListener('click', function(){ parseLyricsTextarea(); buildLyricListUI(); });
+  $('lyricsAutoSync').addEventListener('click', function(){
+    parseLyricsTextarea();
+    var dur = state.audio.duration || 60;
+    var n = state.lyrics.lines.length;
+    if (n===0) return;
+    var step = dur / n;
+    state.lyrics.lines.forEach(function(line, i){ line.time = i*step; });
+    buildLyricListUI();
+  });
+
+  /* ===================== AUTO LYRICS (GROQ WHISPER) ===================== */
+  $('groqKeyToggle').addEventListener('click', function(){
+    var inp = $('groqApiKey');
+    inp.type = (inp.type === 'password') ? 'text' : 'password';
+  });
+  function setAutoLyricsStatus(msg, isError){
+    var el = $('autoLyricsStatus');
+    el.style.display = msg ? 'block' : 'none';
+    el.textContent = msg || '';
+    el.style.color = isError ? '#ff8787' : 'var(--text-1)';
+  }
+  async function autoTranscribeLyrics(){
+    if (!state.audio.loaded || !state.audio.file){
+      flashHint('audio');
+      return;
+    }
+    var apiKey = $('groqApiKey').value.trim();
+    if (!apiKey){
+      setAutoLyricsStatus('Masukkan Groq API key terlebih dahulu.', true);
+      return;
+    }
+    if (state.audio.file.size > 25*1024*1024){
+      setAutoLyricsStatus('Ukuran file audio melebihi batas 25MB dari Groq API. Coba kompres/konversi ke MP3 bitrate lebih rendah dulu.', true);
+      return;
+    }
+    var hasManualWork = state.lyrics.lines.length>0 && state.lyrics.lines.some(function(l){ return l.time !== null; });
+    if (hasManualWork && !confirm('Ini akan mengganti lirik & waktu yang sudah ada dengan hasil transkrip baru. Lanjutkan?')) return;
+
+    var btn = $('autoLyricsBtn');
+    var origHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-sm"></span> Mentranskrip audio…';
+    setAutoLyricsStatus('Mengunggah & mentranskrip audio ke Groq Whisper, mohon tunggu…', false);
+
+    try {
+      var fd = new FormData();
+      fd.append('file', state.audio.file);
+      fd.append('model', $('whisperModel').value);
+      fd.append('response_format', 'verbose_json');
+      var lang = $('whisperLang').value;
+      if (lang) fd.append('language', lang);
+
+      var res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + apiKey },
+        body: fd
+      });
+
+      if (!res.ok){
+        var errBody = await res.text();
+        var msg = 'HTTP ' + res.status;
+        try { var ej = JSON.parse(errBody); if (ej.error && ej.error.message) msg += ': ' + ej.error.message; } catch(_e){ if (errBody) msg += ': ' + errBody.slice(0,160); }
+        throw new Error(msg);
+      }
+      var data = await res.json();
+      var segments = data.segments || [];
+      if (segments.length === 0 && data.text && data.text.trim()){
+        segments = [{ start:0, text:data.text }];
+      }
+      if (segments.length === 0){
+        setAutoLyricsStatus('Tidak ada suara/lirik yang terdeteksi pada audio ini.', true);
+        return;
+      }
+      var lines = segments.map(function(seg){ return { text:(seg.text||'').trim(), time: seg.start||0 }; })
+                           .filter(function(l){ return l.text.length>0; });
+
+      state.lyrics.lines = lines;
+      $('lyricsText').value = lines.map(function(l){ return l.text; }).join('\n');
+      buildLyricListUI();
+      setAutoLyricsStatus('✅ Berhasil! '+lines.length+' larik terdeteksi & otomatis diberi waktu. Bisa dirapikan manual di bawah jika perlu.', false);
+    } catch(err){
+      console.error('Auto lyrics error:', err);
+      var hint = 'Gagal transkrip (' + err.message + ').';
+      if (err.message && (err.message.indexOf('Failed to fetch')>-1 || err.message.indexOf('NetworkError')>-1)){
+        hint += ' Ini mungkin karena browser memblokir permintaan langsung (CORS) atau koneksi internet bermasalah.';
+      }
+      hint += ' Periksa API key & koneksi, atau gunakan Sinkronisasi Manual di bawah sebagai alternatif.';
+      setAutoLyricsStatus(hint, true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHTML;
+    }
+  }
+  $('autoLyricsBtn').addEventListener('click', autoTranscribeLyrics);
+
+  $('lyricsShow').addEventListener('change', function(){ state.lyrics.show = this.checked; });
+  $('lyricFont').addEventListener('change', function(){ state.lyrics.font = this.value; });
+  $('lyricSize').addEventListener('input', function(){ state.lyrics.size = parseInt(this.value,10); $('lyricSizeVal').textContent = this.value; });
+  $('lyricActiveColor').addEventListener('input', function(){ state.lyrics.activeColor = this.value; });
+  $('lyricBaseColor').addEventListener('input', function(){ state.lyrics.baseColor = this.value; });
+  $('lyricAnim').addEventListener('change', function(){ state.lyrics.anim = this.value; });
+  $('lyricGlow').addEventListener('change', function(){ state.lyrics.glow = this.checked; });
+
+  // init lyric lines from default textarea content
+  parseLyricsTextarea();
+
+  /* ===================== TEXT / IMAGE / VISUALIZER DRAG ON CANVAS ===================== */
+  var dragTarget = null, dragHintEl = $('dragHint');
+  canvas.addEventListener('mousemove', function(e){
+    var hit = hitTestTitle(e) ? 'title' : (hitTestImage(e) ? 'image' : (hitTestViz(e) ? 'viz' : null));
+    canvas.style.cursor = hit ? 'grab' : 'default';
+  });
+  canvas.addEventListener('mousedown', function(e){
+    if (hitTestTitle(e)){ dragTarget = 'title'; dragHintEl.style.display='block'; }
+    else if (hitTestImage(e)){ dragTarget = 'image'; dragHintEl.style.display='block'; }
+    else if (hitTestViz(e)){ dragTarget = 'viz'; dragHintEl.style.display='block'; }
+  });
+  window.addEventListener('mousemove', function(e){
+    if (!dragTarget) return;
+    var rect = canvas.getBoundingClientRect();
+    var px = (e.clientX - rect.left) / rect.width * 100;
+    var py = (e.clientY - rect.top) / rect.height * 100;
+    px = Math.max(0,Math.min(100,px)); py = Math.max(0,Math.min(100,py));
+    if (dragTarget === 'title'){
+      state.title.x = px; state.title.y = py;
+      $('titleX').value = px; $('titleY').value = py;
+      $('titleXVal').textContent = Math.round(px)+'%'; $('titleYVal').textContent = Math.round(py)+'%';
+    } else if (dragTarget === 'viz'){
+      state.viz.posX = px; state.viz.posY = py;
+      $('vizPosX').value = px; $('vizPosY').value = py;
+      $('vizPosXVal').textContent = Math.round(px)+'%'; $('vizPosYVal').textContent = Math.round(py)+'%';
+    } else if (dragTarget === 'image'){
+      var layer = curImg();
+      if (layer){
+        layer.posX = px; layer.posY = py;
+        $('imgPosX').value = px; $('imgPosY').value = py;
+        $('imgPosXVal').textContent = Math.round(px)+'%'; $('imgPosYVal').textContent = Math.round(py)+'%';
+      }
+    }
+  });
+  window.addEventListener('mouseup', function(){ dragTarget=null; dragHintEl.style.display='none'; });
+  function hitTestTitle(e){
+    if (!state.title.show) return false;
+    var rect = canvas.getBoundingClientRect();
+    var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    var tx = state.title.x/100*rect.width, ty = state.title.y/100*rect.height;
+    var approxW = (state.title.text.length * state.title.size * 0.30) * (rect.width/canvas.width);
+    var approxH = state.title.size * (rect.height/canvas.height);
+    return Math.abs(mx-tx) < approxW/2+20 && Math.abs(my-ty) < approxH/2+16;
+  }
+  function hitTestViz(e){
+    if (!state.viz.show) return false;
+    var rect = canvas.getBoundingClientRect();
+    var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    var vx = state.viz.posX/100*rect.width, vy = state.viz.posY/100*rect.height;
+    var rad = 26;
+    return Math.abs(mx-vx) < rad && Math.abs(my-vy) < rad;
+  }
+  function hitTestImage(e){
+    var layer = curImg();
+    if (!layer || !layer.show || !layer.el) return false;
+    var rect = canvas.getBoundingClientRect();
+    var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    var ix = layer.posX/100*rect.width, iy = layer.posY/100*rect.height;
+    var wPx = (layer.size/100) * rect.width;
+    var iw = layer.el.naturalWidth||1, ih = layer.el.naturalHeight||1;
+    var hPx = wPx * (ih/iw);
+    return Math.abs(mx-ix) < wPx/2+8 && Math.abs(my-iy) < hPx/2+8;
+  }
+
+  /* ===================== DRAWING ===================== */
+  var idleT = 0;
+  var epicT = 0;
+  var particles = [];
+  var lastBass = 0;
+  function updateAudioFrame(dt){
+    var bassRaw;
+    if (analyser && state.audio.loaded){
+      analyser.getByteFrequencyData(freqData);
+      var bins = freqData.length;
+      var bassBins = Math.max(1, Math.floor(bins*0.10));
+      var bsum=0; for (var b=0;b<bassBins;b++){ bsum += freqData[b]; }
+      bassRaw = (bsum/bassBins)/255;
+    } else {
+      idleT += dt;
+      bassRaw = 0.3 + 0.22*Math.sin(idleT*1.1) + 0.12*Math.sin(idleT*2.4);
+      if (bassRaw<0) bassRaw = 0;
+    }
+    // smoothed bass energy
+    lastBass += (bassRaw - lastBass) * Math.min(1, dt*6);
+  }
+  function sampleLayerData(layer, n, dt){
+    var arr = new Array(n);
+    if (analyser && state.audio.loaded){
+      var bins = freqData.length;
+      for (var i=0;i<n;i++){
+        var start = Math.floor(i/n*bins), end = Math.floor((i+1)/n*bins);
+        var sum=0, cnt=0;
+        for (var j=start;j<Math.max(end,start+1);j++){ sum += freqData[j]; cnt++; }
+        arr[i] = (sum/cnt)/255;
+      }
+    } else {
+      for (var k=0;k<n;k++){
+        arr[k] = 0.18 + 0.14*Math.sin(idleT*1.3 + k*0.35) + 0.06*Math.sin(idleT*2.7+k*0.9);
+        if (arr[k]<0.04) arr[k]=0.04;
+      }
+    }
+    if (!layer._env || layer._env.length !== n){ layer._env = new Array(n); for (var z=0;z<n;z++) layer._env[z]=0; }
+    var env = layer._env;
+    for (var m=0;m<n;m++){
+      if (arr[m] > env[m]) env[m] = arr[m];
+      else env[m] -= (env[m]-arr[m]) * Math.min(1, dt*5.5);
+    }
+    return env.slice(0, n);
+  }
+  function renderAllVizLayers(dt){
+    for (var li=0; li<state.vizLayers.length; li++){
+      var layer = state.vizLayers[li];
+      if (!layer.show) continue;
+
+      // Skip rendering if 3D style (handled directly in 3D pass)
+      if (layer.style === '3d-bars' || layer.style === '3d-speaker') continue;
+
+      state.viz = layer;
+      var data = sampleLayerData(layer, layer.bars, dt);
+      drawVisualizer(data, dt);
+      if (layer.mirror === 'h'){
+        var ox = layer.posX; layer.posX = 100 - ox;
+        drawVisualizer(data, dt);
+        layer.posX = ox;
+      } else if (layer.mirror === 'v'){
+        var oy = layer.posY; layer.posY = 100 - oy;
+        drawVisualizer(data, dt);
+        layer.posY = oy;
+      }
+    }
+    state.viz = state.vizLayers[state.activeVizLayer] || state.vizLayers[0];
+  }
+  function drawImageLayers(){
+    var cw = canvas.width, ch = canvas.height;
+    for (var i=0;i<state.imgLayers.length;i++){
+      var layer = state.imgLayers[i];
+      if (!layer.show || !layer.el) continue;
+      var iw = layer.el.naturalWidth||layer.el.width||1, ih = layer.el.naturalHeight||layer.el.height||1;
+      var w = cw*(layer.size/100), h = w*(ih/iw);
+      var cx = cw*(layer.posX/100), cy = ch*(layer.posY/100);
+      ctx.save();
+      ctx.globalAlpha = layer.opacity;
+      ctx.translate(cx,cy);
+      if (layer.rotation) ctx.rotate(layer.rotation*Math.PI/180);
+      if (layer.round){
+        ctx.beginPath(); ctx.arc(0,0, Math.min(w,h)/2, 0, Math.PI*2); ctx.closePath(); ctx.clip();
+      }
+      ctx.drawImage(layer.el, -w/2, -h/2, w, h);
+      ctx.restore();
+    }
+  }
+
+  function drawBackground(){
+    ctx.save();
+    ctx.filter = state.bg.blur>0 ? 'blur('+state.bg.blur+'px)' : 'none';
+    if (state.bg.type==='video' && bgVideoEl.readyState>=2){
+      drawCover(bgVideoEl, bgVideoEl.videoWidth, bgVideoEl.videoHeight);
+    } else if (state.bg.type==='image' && bgImageEl.complete && bgImageEl.naturalWidth){
+      drawCover(bgImageEl, bgImageEl.naturalWidth, bgImageEl.naturalHeight);
+    } else {
+      ctx.filter='none';
+      var hue = (idleT*8) % 360;
+      var g = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+      g.addColorStop(0, 'hsl('+hue+',55%,16%)');
+      g.addColorStop(0.5, 'hsl('+((hue+60)%360)+',50%,12%)');
+      g.addColorStop(1, 'hsl('+((hue+120)%360)+',55%,10%)');
+      ctx.fillStyle = g; ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+    ctx.restore();
+    if (state.bg.dark>0){
+      ctx.fillStyle = 'rgba(0,0,0,'+state.bg.dark+')';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+  }
+  function drawCover(media, mw, mh){
+    var cw=canvas.width, ch=canvas.height;
+    var scale = Math.max(cw/mw, ch/mh);
+    var dw = mw*scale, dh = mh*scale;
+    var dx = (cw-dw)/2, dy = (ch-dh)/2;
+    ctx.drawImage(media, dx, dy, dw, dh);
+  }
+
+  /* ===================== BACKGROUND OVERLAY EFFECTS (Snow/Stars/Rain/Bubbles) ===================== */
+  var overlayParticles = [];
+  function makeOverlayParticle(type, cw, ch, randomY){
+    if (type==='snow'){
+      return { x:Math.random()*cw, y: randomY?Math.random()*ch:-10,
+        r:1.6+Math.random()*3.2, vy:16+Math.random()*34, vx:(Math.random()-0.5)*16,
+        sway:Math.random()*Math.PI*2, swaySpeed:0.6+Math.random()*0.8, alpha:0.35+Math.random()*0.55 };
+    }
+    if (type==='stars'){
+      return { x:Math.random()*cw, y:Math.random()*ch, r:0.8+Math.random()*1.7,
+        phase:Math.random()*Math.PI*2, speed:0.6+Math.random()*1.8, baseAlpha:0.35+Math.random()*0.65 };
+    }
+    if (type==='rain'){
+      return { x:Math.random()*cw, y: randomY?Math.random()*ch:-20,
+        len:16+Math.random()*20, vy:480+Math.random()*280, vx:-46-Math.random()*30, alpha:0.2+Math.random()*0.35 };
+    }
+    if (type==='bubbles'){
+      return { x:Math.random()*cw, y: randomY?Math.random()*ch:ch+20, r:4+Math.random()*11,
+        vy:-(18+Math.random()*38), sway:Math.random()*Math.PI*2, swaySpeed:0.5+Math.random()*1.1, alpha:0.14+Math.random()*0.26 };
+    }
+    return {};
+  }
+  function initOverlay(type){
+    overlayParticles = [];
+    if (type === 'none') return;
+    var cw = canvas.width, ch = canvas.height;
+    var baseCount = type==='snow'?90 : type==='stars'?150 : type==='rain'?130 : 50;
+    var count = Math.round(baseCount * state.bg.overlayIntensity);
+    for (var i=0;i<count;i++){ overlayParticles.push(makeOverlayParticle(type, cw, ch, true)); }
+  }
+  function updateOverlay(dt){
+    var type = state.bg.overlay;
+    if (type === 'none') return;
+    var cw = canvas.width, ch = canvas.height, intensity = state.bg.overlayIntensity;
+    for (var i=0;i<overlayParticles.length;i++){
+      var p = overlayParticles[i];
+      if (type==='snow'){
+        p.sway += dt*p.swaySpeed;
+        p.y += p.vy*intensity*dt;
+        p.x += (p.vx*intensity + Math.sin(p.sway)*14)*dt;
+        if (p.y>ch+10){ p.y=-10; p.x=Math.random()*cw; }
+        if (p.x<-12) p.x=cw+12; else if (p.x>cw+12) p.x=-12;
+      } else if (type==='stars'){
+        p.phase += dt*p.speed;
+      } else if (type==='rain'){
+        p.y += p.vy*intensity*dt; p.x += p.vx*intensity*dt;
+        if (p.y>ch+20 || p.x<-40){ p.y=-20; p.x=Math.random()*cw; }
+      } else if (type==='bubbles'){
+        p.sway += dt*p.swaySpeed;
+        p.y += p.vy*intensity*dt;
+        p.x += Math.sin(p.sway)*15*dt;
+        if (p.y<-20){ p.y=ch+20; p.x=Math.random()*cw; }
+      }
+    }
+  }
+  function drawOverlay(){
+    var type = state.bg.overlay;
+    if (type === 'none' || overlayParticles.length===0) return;
+    ctx.save();
+    if (type==='snow'){
+      ctx.fillStyle = '#ffffff';
+      for (var i=0;i<overlayParticles.length;i++){
+        var p = overlayParticles[i];
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+      }
+    } else if (type==='stars'){
+      ctx.fillStyle = '#ffffff';
+      for (var i2=0;i2<overlayParticles.length;i2++){
+        var p2 = overlayParticles[i2];
+        var tw = 0.4+0.6*Math.sin(p2.phase);
+        ctx.globalAlpha = p2.baseAlpha*tw;
+        ctx.beginPath(); ctx.arc(p2.x,p2.y,p2.r,0,Math.PI*2); ctx.fill();
+      }
+    } else if (type==='rain'){
+      ctx.strokeStyle = '#cfe6ff'; ctx.lineWidth = 1.4; ctx.lineCap='round';
+      for (var i3=0;i3<overlayParticles.length;i3++){
+        var p3 = overlayParticles[i3];
+        ctx.globalAlpha = p3.alpha;
+        ctx.beginPath(); ctx.moveTo(p3.x,p3.y); ctx.lineTo(p3.x - p3.vx*0.045, p3.y + p3.len); ctx.stroke();
+      }
+    } else if (type==='bubbles'){
+      for (var i4=0;i4<overlayParticles.length;i4++){
+        var p4 = overlayParticles[i4];
+        ctx.globalAlpha = p4.alpha;
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(p4.x,p4.y,p4.r,0,Math.PI*2); ctx.stroke();
+        ctx.globalAlpha = p4.alpha*0.45;
+        ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function vizGradient(x0,y0,x1,y1){
+    var g = ctx.createLinearGradient(x0,y0,x1,y1);
+    if (state.viz.colorMode === 'rainbow'){
+      var stops = 6;
+      for (var i=0;i<=stops;i++){
+        var hue = ((i/stops)*300 + epicT*45) % 360;
+        g.addColorStop(i/stops, 'hsl('+hue+',88%,60%)');
+      }
+    } else {
+      g.addColorStop(0, state.viz.color1); g.addColorStop(1, state.viz.color2);
+    }
+    return g;
+  }
+  function vizColorAt(t){
+    if (state.viz.colorMode === 'rainbow'){
+      var hue = (t*300 + epicT*60) % 360;
+      return 'hsl('+hue+',88%,60%)';
+    }
+    return lerpColor(state.viz.color1, state.viz.color2, t);
+  }
+  function hexToRgba(hex,a){
+    var c = hexToRgb(hex);
+    return 'rgba('+c.r+','+c.g+','+c.b+','+a+')';
+  }
+
+  /* ---- epic aura glow ---- */
+  function drawAura(cx,cy,radius,intensity){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(1,radius));
+    g.addColorStop(0, hexToRgba(state.viz.color1, 0.32*intensity));
+    g.addColorStop(0.55, hexToRgba(state.viz.color2, 0.16*intensity));
+    g.addColorStop(1, hexToRgba(state.viz.color2, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx,cy,Math.max(1,radius),0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---- epic particle burst (used by "Partikel" style) ---- */
+  function spawnParticle(x,y,amp,color,opacity,glow){
+    var ang = -Math.PI/2 + (Math.random()-0.5)*1.2;
+    var spd = 50 + amp*200;
+    particles.push({
+      x:x, y:y,
+      vx: Math.cos(ang)*spd*0.35 + (Math.random()-0.5)*36,
+      vy: Math.sin(ang)*spd,
+      life:1, decay:0.55+Math.random()*0.55,
+      size: 2+Math.random()*2.6+amp*4,
+      color: color, opacity: opacity, glow: glow
+    });
+  }
+  function updateParticles(dt){
+    for (var i=particles.length-1;i>=0;i--){
+      var p = particles[i];
+      p.x += p.vx*dt; p.y += p.vy*dt;
+      p.vy += 50*dt;
+      p.life -= p.decay*dt;
+      if (p.life<=0) particles.splice(i,1);
+    }
+  }
+  function drawParticles(){
+    for (var i=0;i<particles.length;i++){
+      var p = particles[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0,p.life) * p.opacity;
+      ctx.fillStyle = p.color;
+      if (p.glow){ ctx.shadowColor = p.color; ctx.shadowBlur = 10; }
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---- shared smooth wave path ---- */
+  function buildWavePath(leftX,totalW,baseY,amp,data,n,closeToBase){
+    ctx.beginPath();
+    for (var i=0;i<n;i++){
+      var px = leftX + i/(n-1)*totalW;
+      var py = baseY - data[i]*amp;
+      if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    if (closeToBase){ ctx.lineTo(leftX+totalW, baseY); ctx.lineTo(leftX, baseY); ctx.closePath(); }
+  }
+
+  /* ---- radial center icon / glowing core ---- */
+  function drawRadialIcon(cx,cy,baseR){
+    var icon = state.viz.radialIcon.el;
+    var r = baseR*0.42;
+    if (state.viz.radialIcon.pulse) r *= (1+lastBass*0.2);
+    if (icon){
+      ctx.save();
+      ctx.translate(cx,cy);
+      if (state.viz.radialIcon.rotate) ctx.rotate(epicT*0.5);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.closePath(); ctx.clip();
+      var iw = icon.naturalWidth||icon.width||1, ih = icon.naturalHeight||icon.height||1;
+      var s = Math.max((r*2)/iw, (r*2)/ih);
+      ctx.drawImage(icon, -iw*s/2, -ih*s/2, iw*s, ih*s);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2);
+      ctx.strokeStyle = vizGradient(-r,0,r,0); ctx.lineWidth=3;
+      if (state.viz.epic){ ctx.shadowColor=state.viz.color2; ctx.shadowBlur=14; }
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.translate(cx,cy);
+      var g = ctx.createRadialGradient(0,0,0,0,0,Math.max(1,r));
+      g.addColorStop(0, hexToRgba(state.viz.color1,0.85));
+      g.addColorStop(1, hexToRgba(state.viz.color2,0));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0,0,Math.max(1,r),0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---- trap nation: square logo with beat bounce ---- */
+  function drawTrapIcon(cx,cy,half){
+    var icon = state.viz.radialIcon.el;
+    var s = Math.max(4, half);
+    if (state.viz.radialIcon.pulse) s *= (1+lastBass*0.16);
+    var r = s*0.18;
+    ctx.save();
+    ctx.translate(cx,cy);
+    if (state.viz.radialIcon.rotate) ctx.rotate(Math.sin(epicT*1.6)*0.05*lastBass + Math.sin(epicT*1.6)*0.015);
+    if (icon){
+      ctx.save();
+      roundRect(-s,-s,s*2,s*2,r); ctx.clip();
+      var iw = icon.naturalWidth||icon.width||1, ih = icon.naturalHeight||icon.height||1;
+      var sc = Math.max((s*2)/iw, (s*2)/ih);
+      ctx.drawImage(icon, -iw*sc/2, -ih*sc/2, iw*sc, ih*sc);
+      ctx.restore();
+      roundRect(-s,-s,s*2,s*2,r);
+      ctx.strokeStyle = vizGradient(-s,0,s,0); ctx.lineWidth=3;
+      if (state.viz.epic){ ctx.shadowColor=state.viz.color2; ctx.shadowBlur=16; }
+      ctx.stroke();
+    } else {
+      roundRect(-s,-s,s*2,s*2,r);
+      var g = ctx.createLinearGradient(-s,-s,s,s);
+      g.addColorStop(0, hexToRgba(state.viz.color1,0.9));
+      g.addColorStop(1, hexToRgba(state.viz.color2,0.9));
+      ctx.fillStyle = g;
+      if (state.viz.epic){ ctx.shadowColor=state.viz.color2; ctx.shadowBlur=16; }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawVisualizer(data, dt){
+    if (!state.viz.show) return;
+    if (state.viz.style === '3d-bars' || state.viz.style === '3d-speaker') return; // Handled by Three.js
+
+    var n = data.length, cw = canvas.width, ch = canvas.height;
+    var sens = state.viz.sensitivity;
+    var sX = Math.max(0.1, state.viz.scaleX), sY = Math.max(0.1, state.viz.scaleY);
+    var cx = cw * (state.viz.posX/100), cy = ch * (state.viz.posY/100);
+    var epic = state.viz.epic;
+
+    ctx.save();
+    ctx.globalAlpha = state.viz.opacity;
+
+    if (epic){
+      var auraR = Math.max(cw,ch) * (0.30 + lastBass*0.20) * ((sX+sY)/2);
+      drawAura(cx, cy, auraR, 0.65 + lastBass*0.6);
+    }
+    if (state.viz.glow){
+      ctx.shadowColor = (state.viz.colorMode==='rainbow') ? ('hsl('+((epicT*70)%360)+',88%,60%)') : state.viz.color2;
+      ctx.shadowBlur = epic ? 26 : 16;
+    }
+
+    if (state.viz.style==='bars' || state.viz.style==='bars-round'){
+      var totalW = cw*0.92*sX, leftX = cx-totalW/2;
+      var gap = Math.max(2,(totalW/n)*0.12), bw = totalW/n - gap;
+      var maxH = ch*0.5*sY;
+      ctx.fillStyle = vizGradient(0, cy, 0, cy-maxH);
+      var caps = [];
+      for (var i=0;i<n;i++){
+        var h = Math.min(maxH, data[i]*maxH*1.05*sens);
+        var x = leftX + i*(bw+gap)+gap/2, y = cy - h;
+        if (state.viz.style==='bars-round'){ roundRect(x,y,bw,h,Math.min(bw/2,8)); ctx.fill(); }
+        else { ctx.fillRect(x,y,bw,h); }
+        if (epic){
+          caps.push([x+bw/2,y]);
+          if (h > maxH*0.04){
+            var rg = ctx.createLinearGradient(0,cy,0,cy+h*0.3);
+            rg.addColorStop(0, hexToRgba(state.viz.color2,0.28));
+            rg.addColorStop(1, hexToRgba(state.viz.color2,0));
+            ctx.save(); ctx.fillStyle = rg; ctx.fillRect(x,cy,bw,h*0.3); ctx.restore();
+          }
+        }
+      }
+      if (epic){
+        ctx.save();
+        for (var ci=0; ci<caps.length; ci++){
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(caps[ci][0], caps[ci][1], Math.min(bw*0.45,4), 0, Math.PI*2); ctx.fill();
+        }
+        ctx.globalAlpha = state.viz.opacity*0.45; ctx.strokeStyle = state.viz.color1; ctx.lineWidth=1.4;
+        ctx.beginPath();
+        caps.forEach(function(p,idx){ idx===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]); });
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (state.viz.style==='bars-center'){
+      var totalW2 = cw*0.92*sX, leftX2 = cx-totalW2/2;
+      var gap2 = Math.max(2,(totalW2/n)*0.12), bw2 = totalW2/n - gap2;
+      var maxHalf = ch*0.34*sY;
+      ctx.fillStyle = vizGradient(0,cy-maxHalf,0,cy+maxHalf);
+      for (var i2=0;i2<n;i2++){
+        var h2 = Math.min(maxHalf, data[i2]*maxHalf*1.1*sens);
+        var x2 = leftX2 + i2*(bw2+gap2)+gap2/2;
+        roundRect(x2, cy-h2, bw2, h2*2, Math.min(bw2/2,6)); ctx.fill();
+      }
+      if (epic){
+        ctx.save(); ctx.globalAlpha = state.viz.opacity*0.35; ctx.strokeStyle = hexToRgba(state.viz.color1,0.6); ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(leftX2,cy); ctx.lineTo(leftX2+totalW2,cy); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (state.viz.style==='wave'){
+      var totalW3 = cw*0.94*sX, leftX3 = cx-totalW3/2;
+      var amp = ch*0.42*sY;
+      if (epic){
+        ctx.save();
+        ctx.globalAlpha = state.viz.opacity*0.25; ctx.shadowBlur=30; ctx.shadowColor=state.viz.color1;
+        buildWavePath(leftX3, totalW3, cy, amp*1.3, data, n, true);
+        ctx.fillStyle = vizGradient(0, cy-amp*1.3, 0, cy);
+        ctx.fill();
+        ctx.restore();
+      }
+      buildWavePath(leftX3, totalW3, cy, amp, data, n, true);
+      ctx.fillStyle = vizGradient(0, cy-amp, 0, cy);
+      ctx.globalAlpha = state.viz.opacity*0.55; ctx.fill();
+      ctx.globalAlpha = state.viz.opacity;
+      buildWavePath(leftX3, totalW3, cy, amp, data, n, false);
+      ctx.strokeStyle = vizGradient(leftX3,0,leftX3+totalW3,0); ctx.lineWidth = epic?4:3; ctx.stroke();
+    } else if (state.viz.style==='radial'){
+      var baseR = Math.min(cw,ch)*0.16*((sX+sY)/2);
+      ctx.save();
+      ctx.translate(cx,cy);
+      if (epic) ctx.rotate(epicT*0.4);
+      ctx.strokeStyle = vizGradient(-baseR,0,baseR,0);
+      ctx.lineWidth = Math.max(2, (2*Math.PI*baseR/n)*0.55);
+      ctx.lineCap = 'round';
+      for (var i5=0;i5<n;i5++){
+        var ang = (i5/n)*Math.PI*2;
+        var len = baseR*0.4 + data[i5]*baseR*1.7*sens;
+        var sx = Math.cos(ang)*baseR, sy = Math.sin(ang)*baseR;
+        var exx = Math.cos(ang)*(baseR+len), exy = Math.sin(ang)*(baseR+len);
+        ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(exx,exy); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.save();
+      var pulseR = baseR*0.5*(epic ? (1+lastBass*0.22) : 1);
+      ctx.beginPath(); ctx.arc(cx,cy,pulseR,0,Math.PI*2);
+      ctx.strokeStyle = state.viz.color1; ctx.lineWidth=2; ctx.globalAlpha=state.viz.opacity*0.6; ctx.stroke();
+      if (epic){
+        ctx.beginPath(); ctx.setLineDash([4,7]);
+        ctx.arc(cx,cy, baseR*1.2, epicT*0.6, epicT*0.6+Math.PI*1.4);
+        ctx.strokeStyle = hexToRgba(state.viz.color2,0.5); ctx.lineWidth=1.5; ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+      drawRadialIcon(cx, cy, baseR);
+    } else if (state.viz.style==='dots'){
+      var totalW4 = cw*0.92*sX, leftX4 = cx-totalW4/2;
+      var gap4 = Math.max(2,(totalW4/n)*0.12), bw4 = totalW4/n - gap4;
+      var maxH4 = ch*0.46*sY;
+      for (var i6=0;i6<n;i6++){
+        var h4 = Math.min(maxH4, data[i6]*maxH4*1.1*sens);
+        var x4 = leftX4 + i6*(bw4+gap4)+gap4/2+bw4/2, y4 = cy - h4;
+        var r4 = Math.max(2, bw4*0.5);
+        var t4 = i6/n;
+        ctx.fillStyle = vizColorAt(t4);
+        if (!epic){
+          ctx.beginPath(); ctx.arc(x4,y4,r4,0,Math.PI*2); ctx.fill();
+        } else {
+          ctx.save(); ctx.globalAlpha = state.viz.opacity*0.55;
+          ctx.beginPath(); ctx.arc(x4,y4,r4*0.8,0,Math.PI*2); ctx.fill();
+          ctx.restore();
+          if (data[i6] > 0.5 && Math.random() < data[i6]*0.5 && particles.length < 220){
+            spawnParticle(x4, y4, data[i6], vizColorAt(t4), state.viz.opacity, state.viz.glow);
+          }
+        }
+      }
+    } else if (state.viz.style==='trap'){
+      var baseR2 = Math.min(cw,ch)*0.15*((sX+sY)/2);
+      var half = Math.floor(n/2);
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.strokeStyle = vizGradient(-baseR2,0,baseR2,0);
+      ctx.lineWidth = Math.max(3, (2*Math.PI*baseR2/n)*0.68);
+      ctx.lineCap = 'round';
+      for (var it=0; it<n; it++){
+        var sampleIdx = it<=half ? it : n-it;
+        var amp2 = data[sampleIdx];
+        var ang2 = (it/n)*Math.PI*2 - Math.PI/2;
+        var len2 = baseR2*0.14 + amp2*baseR2*1.35*sens;
+        var sx2 = Math.cos(ang2)*baseR2, sy2 = Math.sin(ang2)*baseR2;
+        var ex2 = Math.cos(ang2)*(baseR2+len2), ey2 = Math.sin(ang2)*(baseR2+len2);
+        ctx.beginPath(); ctx.moveTo(sx2,sy2); ctx.lineTo(ex2,ey2); ctx.stroke();
+        if (epic){
+          ctx.save(); ctx.fillStyle = '#ffffff'; ctx.globalAlpha = state.viz.opacity*0.85;
+          ctx.beginPath(); ctx.arc(ex2,ey2, ctx.lineWidth*0.3, 0, Math.PI*2); ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+      if (epic){
+        ctx.save();
+        ctx.beginPath(); ctx.setLineDash([3,9]);
+        ctx.arc(cx,cy, baseR2*1.14, epicT*0.5, epicT*0.5+Math.PI*1.6);
+        ctx.strokeStyle = hexToRgba(state.viz.color2,0.4); ctx.lineWidth=1.4; ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      drawTrapIcon(cx, cy, baseR2*0.72);
+    }
+    ctx.restore();
+  }
+  function roundRect(x,y,w,h,r){
+    if (h<=0) { h = 0.001; }
+    r = Math.min(r, w/2, Math.abs(h)/2 || r);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function lerpColor(a,b,t){
+    var ca=hexToRgb(a), cb=hexToRgb(b);
+    var r=Math.round(ca.r+(cb.r-ca.r)*t), g=Math.round(ca.g+(cb.g-ca.g)*t), bl=Math.round(ca.b+(cb.b-ca.b)*t);
+    return 'rgb('+r+','+g+','+bl+')';
+  }
+  function hexToRgb(hex){
+    hex = hex.replace('#','');
+    return { r:parseInt(hex.substring(0,2),16), g:parseInt(hex.substring(2,4),16), b:parseInt(hex.substring(4,6),16) };
+  }
+
+  function drawTitle(){
+    if (!state.title.show || !state.title.text) return;
+    var x = state.title.x/100*canvas.width, y = state.title.y/100*canvas.height;
+    ctx.save();
+    ctx.font = '700 '+state.title.size+'px '+state.title.font;
+    ctx.fillStyle = state.title.color;
+    ctx.textAlign = 'center'; ctx.textBaseline='middle';
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur=10; ctx.shadowOffsetY=2;
+    ctx.fillText(state.title.text, x, y);
+    ctx.restore();
+  }
+
+  function getActiveLyricIndex(t){
+    var lines = state.lyrics.lines, idx=-1;
+    for (var i=0;i<lines.length;i++){
+      if (lines[i].time!==null && lines[i].time<=t) idx=i; else if (lines[i].time!==null) break;
+    }
+    return idx;
+  }
+  function drawLyrics(t){
+    if (!state.lyrics.show || state.lyrics.lines.length===0) return;
+    var idx = getActiveLyricIndex(t);
+    if (idx<0) return;
+    var line = state.lyrics.lines[idx];
+    var nextTime = (idx+1<state.lyrics.lines.length && state.lyrics.lines[idx+1].time!==null) ? state.lyrics.lines[idx+1].time : line.time+4;
+    var prog = Math.min(1, Math.max(0, (t-line.time) / Math.max(0.4, Math.min(nextTime-line.time,4)) ));
+    var x = canvas.width*0.5, y = canvas.height*0.84;
+    ctx.save();
+    ctx.font = '700 '+state.lyrics.size+'px '+state.lyrics.font;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    var alpha=1, dy=0, scale=1;
+    var fadeIn = Math.min(1, prog/0.12), fadeOut = Math.min(1, (1-prog)/0.12);
+    var edge = Math.min(fadeIn, prog>0.85?fadeOut:1);
+    if (state.lyrics.anim==='fade'){ alpha = 0.55+0.45*edge; }
+    else if (state.lyrics.anim==='pop'){ alpha=0.6+0.4*edge; scale = 0.92+0.08*edge; }
+    else if (state.lyrics.anim==='slide'){ alpha=0.5+0.5*edge; dy = (1-edge)*14; }
+    ctx.globalAlpha = alpha;
+    if (state.lyrics.glow){ ctx.shadowColor = state.lyrics.activeColor; ctx.shadowBlur = 16; }
+    ctx.fillStyle = lerpColor(state.lyrics.baseColor, state.lyrics.activeColor, 0.5+0.5*Math.sin(prog*Math.PI));
+    ctx.translate(x, y+dy); ctx.scale(scale,scale);
+    ctx.fillText(line.text, 0, 0);
+    ctx.restore();
+  }
+
+  /* ===================== MAIN LOOP ===================== */
+  var lastT = performance.now();
+  function tick(now){
+    var dt = Math.min(0.1, (now-lastT)/1000); lastT = now;
+    epicT += dt;
+    updateAudioFrame(dt);
+    var curTime = audioEl.currentTime || 0;
+
+    // 1. Draw 2D Background
+    drawBackground();
+
+    // 2. Draw 2D Overlay Effects
+    updateOverlay(dt);
+    drawOverlay();
+
+    // 3. Render 3D particles behind foreground if enabled
+    if (threeRenderer && state.viz.partWindowShow) {
+      updateThreeParticles(dt);
+      threeRenderer.render(particlesScene, threeCamera);
+      ctx.drawImage(threeCanvas, 0, 0);
+    }
+
+    // 4. Draw Depth-Aware Foreground if loaded
+    if (state.bg.fgLoaded && fgImageEl.complete && fgImageEl.naturalWidth) {
+      ctx.drawImage(fgImageEl, 0, 0, canvas.width, canvas.height);
+    }
+
+    // 5. Render 3D Visualizer Scene (Bouncing Speaker & 3D Bars)
+    var is3DActive = (state.viz.style === '3d-bars' || state.viz.style === '3d-speaker');
+    if (threeRenderer && is3DActive) {
+      var vizData = sampleLayerData(state.viz, state.viz.bars, dt);
+      updateThreeVisualizer(vizData, dt);
+      updateThreeCamera(dt);
+      threeRenderer.render(main3Scene, threeCamera);
+      ctx.drawImage(threeCanvas, 0, 0);
+    }
+
+    // 6. Draw 2D Visualizer Layers (if not 3D style)
+    renderAllVizLayers(dt);
+
+    // 7. Draw 2D Burst Particles, Stickers, Titles & Lyrics
+    updateParticles(dt);
+    drawParticles();
+    drawImageLayers();
+    drawTitle();
+    drawLyrics(curTime);
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ===================== UTIL ===================== */
+  function formatTime(s){
+    if (!isFinite(s) || s<0) s=0;
+    var m = Math.floor(s/60), sec = Math.floor(s%60);
+    return m+':' + (sec<10?'0':'')+sec;
+  }
+
+  /* ===================== RESET ===================== */
+  $('resetBtn').addEventListener('click', function(){
+    if (!confirm('Reset seluruh proyek ke kondisi awal?')) return;
+    location.reload();
+  });
+
+  /* ===================== EXPORT / RECORD ===================== */
+  var mediaRecorder=null, recordedChunks=[], downloadUrl=null;
+  function openExportModal(){ $('exportModal').classList.add('show'); }
+  function closeExportModal(){ $('exportModal').classList.remove('show'); }
+
+  function startExport(){
+    if (!state.audio.loaded){ flashHint('audio'); return; }
+    ensureAudioGraph();
+    if (audioCtx.state==='suspended') audioCtx.resume();
+
+    audioEl.pause();
+    audioEl.currentTime = 0;
+    if (state.bg.type==='video'){ bgVideoEl.currentTime = 0; }
+
+    var canvasStream = canvas.captureStream(30);
+    var combined = new MediaStream();
+    canvasStream.getVideoTracks().forEach(function(t){ combined.addTrack(t); });
+    streamDest.stream.getAudioTracks().forEach(function(t){ combined.addTrack(t); });
+
+    var mime = 'video/webm;codecs=vp9,opus';
+    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+    recordedChunks = [];
+    try{
+      mediaRecorder = new MediaRecorder(combined, { mimeType:mime, videoBitsPerSecond:6000000 });
+    } catch(err){
+      alert('Perekaman video tidak didukung di browser ini.'); return;
+    }
+    mediaRecorder.ondataavailable = function(e){ if (e.data.size>0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = function(){
+      var blob = new Blob(recordedChunks, { type:'video/webm' });
+      downloadUrl = URL.createObjectURL(blob);
+      closeExportModal();
+      triggerDownload(downloadUrl, (state.audio.name.replace(/\.[^.]+$/,'') || 'visualizeme-export') + '.webm');
+    };
+
+    openExportModal();
+    $('exportProgressBar').style.width='0%';
+    mediaRecorder.start();
+    audioEl.play();
+    if (state.bg.type==='video') bgVideoEl.play();
+    setPlayingUI(true);
+
+    var dur = state.audio.duration;
+    var progInterval = setInterval(function(){
+      var pct = dur ? (audioEl.currentTime/dur*100) : 0;
+      $('exportProgressBar').style.width = Math.min(100,pct)+'%';
+      $('exportProgressTime').textContent = formatTime(audioEl.currentTime)+' / '+formatTime(dur);
+      if (audioEl.ended || audioEl.currentTime>=dur-0.05){
+        clearInterval(progInterval);
+        if (mediaRecorder && mediaRecorder.state==='recording') mediaRecorder.stop();
+        setPlayingUI(false);
+      }
+    }, 200);
+    window._vmProgInterval = progInterval;
+  }
+  function cancelExport(){
+    if (window._vmProgInterval) clearInterval(window._vmProgInterval);
+    if (mediaRecorder && mediaRecorder.state==='recording') mediaRecorder.stop();
+    audioEl.pause();
+    closeExportModal();
+    setPlayingUI(false);
+  }
+  function triggerDownload(url, filename){
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  $('exportTopBtn').addEventListener('click', function(){ flashHint('export'); });
+  $('exportStartBtn').addEventListener('click', startExport);
+  $('exportCancelBtn').addEventListener('click', cancelExport);
+
+  buildLyricListUI();
+  renderVizLayerTabs();
+  renderImgLayerTabs();
+
+  // Try to initialize Three.js 3D Visuals
+  try {
+    initThree();
+  } catch (e) {
+    console.error("Failed to initialize WebGL graphics", e);
+  }
+
+  if (window.innerWidth <= 880){ closeAllPanels(); } else { openPanel('audio'); }
+})();
+</script>
+</body>
+</html>
+</body>
+</html>
